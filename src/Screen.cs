@@ -136,7 +136,8 @@ namespace SoundStream
             mics.SelectionChanged += (s,e) => { if (!refreshing) { SetTarget(); View(); Save(); } };
             mics.DropDownClosed += (s,e)=>{ if(pendingDevices) DevicesChanged(); };
             speakers.DropDownClosed += (s,e)=>{ if(pendingDevices) DevicesChanged(); };
-            Btn("Reload").Click += (s,e) => Reload();
+            InitCompatibility();
+            Btn("Reload").Click += async (s,e) => await RefreshSources();
             Btn("SetupDirect").Click += (s,e) => SetupDialog(true);
             Btn("Discord").Click += (s,e) => DiscordInfo();
             autoLevel.Click += (s,e) => {ApplyGain(); View(); Save();};
@@ -473,6 +474,7 @@ namespace SoundStream
             Btn("PadStop").IsEnabled = !openingPad && player.Playing;
             if (openingPad && !active) check.IsEnabled = go.IsEnabled = false;
             Btn("Settings").IsEnabled=!busy && !installing && !openingPad;
+            ShowCompatibility();
             if (engine != null || player.Playing) timer.Start();
             else timer.Stop();
         }
@@ -521,6 +523,10 @@ namespace SoundStream
         async Task StartMix(bool transmit)
         {
             if (busy || engine != null || disposed || installing || openingPad) return;
+            if (BlockedSource) {
+                Message(support.Status+(support.State==CaptureState.Checking ? "" : "\n\n"+support.Advice));
+                return;
+            }
             if ((transmit || micOn.IsChecked == true) && !RefreshInput()) return;
             if (transmit && (NeedsSetup || setup == null)) { Message(Ui.T("Проверь выбранный микрофон и нажми кнопку подключения эффекта.","Check the microphone and connect the effect first.")); return; }
             var app = apps.SelectedItem as AppChoice;

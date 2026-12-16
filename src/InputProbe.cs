@@ -14,7 +14,7 @@ namespace SoundStream
         public static int Check(Guid id)
         {
             try {
-                var d=Devices.Scan().Mics.FirstOrDefault(x=>x.Id.EndsWith(id.ToString("B"),StringComparison.OrdinalIgnoreCase));
+                var d=Devices.ScanAudio().Mics.FirstOrDefault(x=>x.Id.EndsWith(id.ToString("B"),StringComparison.OrdinalIgnoreCase));
                 if(d==null) return NotFound;
                 DirectSetup setup=DirectSetup.From(d);
                 if(setup==null || !setup.Configured()) return Missing;

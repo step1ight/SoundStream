@@ -235,7 +235,7 @@ namespace SoundStream
                 case Command.FilesUp: case Command.FilesDown:
                     if(boost.IsEnabled) boost.Value=Math.Max(0,Math.Min(boost.Maximum,boost.Value+(action==Command.FilesUp?step:-step))); break;
                 case Command.Library: library.Show(); break;
-                case Command.Reload: Reload(); break;
+                case Command.Reload: await RefreshSources(); break;
             }
         }
     }

@@ -10,13 +10,13 @@
 </p>
 
 <p align="center">
-  <strong>Windows 11 x64</strong> &nbsp;·&nbsp; <strong>v1.4.2</strong> &nbsp;·&nbsp; <a href="LICENSE">SoundStream License 1.0</a> &nbsp;·&nbsp; Экспериментальная версия / Experimental
+  <strong>Windows 11 x64</strong> &nbsp;·&nbsp; <strong>Windows 10 x64 (экспериментально / experimental)</strong> &nbsp;·&nbsp; <strong>v1.5.0</strong> &nbsp;·&nbsp; <a href="LICENSE">SoundStream License 1.0</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/step1ight/SoundStream/releases/download/v1.4.2/SoundStream-Setup.exe"><strong>↓ Скачать установщик / Download installer</strong></a>
+  <a href="https://github.com/step1ight/SoundStream/releases/download/v1.5.0/SoundStream-Setup.exe"><strong>↓ Скачать установщик / Download installer</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/step1ight/SoundStream/releases/tag/v1.4.2">Файлы релиза / Release files</a>
+  <a href="https://github.com/step1ight/SoundStream/releases/tag/v1.5.0">Файлы релиза / Release files</a>
 </p>
 
 ---
@@ -32,12 +32,20 @@ Select a browser, media player, game or another app in SoundStream. Everything t
 
 ### Get started
 
-1. Download [SoundStream-Setup.exe](https://github.com/step1ight/SoundStream/releases/download/v1.4.2/SoundStream-Setup.exe), run it and choose a folder. The package includes the app and its Windows audio effect. To update an official 1.0–1.4.1 installation, close SoundStream first and choose **Update**.
+1. Download [SoundStream-Setup.exe](https://github.com/step1ight/SoundStream/releases/download/v1.5.0/SoundStream-Setup.exe), run it and choose a folder. The package includes the app and its Windows audio effect. To update an official 1.0–1.4.2 installation, close SoundStream first and choose **Update**.
 2. Open **Settings** with the gear icon. Choose **EU** for English or **RU** for Russian. Use **?** in the same window for help.
 3. Under **Voice**, leave **Auto** selected to follow the Windows default microphone or choose a specific input.
 4. Finish any important recordings or voice sessions. Click **Connect effect** and approve the administrator prompt. Windows audio will pause for a few seconds. If the effect is already connected, skip this step.
 5. Start playing audio in the app you want to share. In SoundStream, choose **App** and select it from the list. If it’s missing, click the refresh icon. Try **Auto** at **100%** for quiet sources. Use **Check levels** for a preview, then **End test** and **Start streaming**.
 6. Select the same microphone in your game, chat or recorder. Make a short local test recording before sharing audio with others.
+
+### Windows 10 and 11
+
+**Windows 10 x64 support is experimental.** For a Windows 10 test, use 22H2 (build 19045). SoundStream checks app capture on version 2004 (build 19041) and later, including Windows 11. The check opens an audio stream for SoundStream itself, then immediately closes it without reading samples, opening your microphone or streaming. The check verifies that Windows accepts the capture request. A particular browser, game or microphone driver can still block audio.
+
+- Open **Settings** to see your Windows build and the test result. Use **Refresh** in the main window to test again.
+- When app capture is unavailable, select **Soundboard only** for local clips or choose **All audio** yourself. SoundStream never switches to all desktop audio automatically. On Windows N, audio files may require the Media Feature Pack.
+- To test, play audio in a browser, select that browser, then check levels. Connect the effect, start streaming and make a short local recording with the selected microphone. Verify a soundboard clip separately. If a step fails, include the build, status or error code and the step in your report.
 
 **Compatibility.** SoundStream uses its own unsigned Windows audio effect. Windows or your audio driver may prevent it from loading. Support varies by microphone and capture mode. Keep Windows security enabled.
 
@@ -86,7 +94,7 @@ Open **Settings** to assign shortcuts for 13 actions, change the volume step or 
 <details>
 <summary>Build, tests and audio architecture</summary>
 
-Use Windows 11 x64 with .NET Framework 4.8. Run PowerShell in the repository root.
+Use Windows 10 or 11 x64 with .NET Framework 4.8. Run PowerShell in the repository root.
 
 ```powershell
 .\build.ps1 -Tests
@@ -112,7 +120,7 @@ The native Audio Processing Object (APO) mixes voice with 48 kHz mono audio from
 
 **Original author of SoundStream — [step1ight](https://github.com/step1ight)** · [Original project](https://github.com/step1ight/SoundStream)
 
-SoundStream 1.4.2 is available under the [SoundStream License 1.0](LICENSE). You can read it offline in the installer or in **Settings → ? → License**.
+SoundStream 1.5.0 is available under the [SoundStream License 1.0](LICENSE). You can read it offline in the installer or in **Settings → ? → License**.
 
 - Use SoundStream free of charge, including for work and monetized streams. You can study, build and modify the code.
 - Share copies free of charge with the license and copyright notices intact. In modified versions, credit **step1ight** as the original author and include the project link. Identify unofficial builds and who changed them.
@@ -120,7 +128,7 @@ SoundStream 1.4.2 is available under the [SoundStream License 1.0](LICENSE). You
 
 Earlier grants remain valid. SoundStream 1.4.0 was released under [GPL-3.0-only](docs/licenses/GPL-3.0-only.txt). That license continues to apply to copies and code obtained under it.
 
-[Source code for SoundStream 1.4.2 and its installer](https://github.com/step1ight/SoundStream/releases/download/v1.4.2/SoundStream-source.zip)
+[Source code for SoundStream 1.5.0 and its installer](https://github.com/step1ight/SoundStream/releases/download/v1.5.0/SoundStream-source.zip)
 
 </details>
 
@@ -135,12 +143,20 @@ Earlier grants remain valid. SoundStream 1.4.0 was released under [GPL-3.0-only]
 
 ### Первый запуск
 
-1. Скачай [SoundStream-Setup.exe](https://github.com/step1ight/SoundStream/releases/download/v1.4.2/SoundStream-Setup.exe), запусти его и выбери папку. Программа и аудиоэффект Windows входят в установщик. Для обновления официальных версий 1.0–1.4.1 закрой SoundStream и нажми **Обновить**.
+1. Скачай [SoundStream-Setup.exe](https://github.com/step1ight/SoundStream/releases/download/v1.5.0/SoundStream-Setup.exe), запусти его и выбери папку. Программа и аудиоэффект Windows входят в установщик. Для обновления официальных версий 1.0–1.4.2 закрой SoundStream и нажми **Обновить**.
 2. Открой **Настройки** по шестерёнке. Выбери **RU** для русского или **EU** для английского. Значок **?** в этом же окне открывает справку.
 3. В блоке **Голос** оставь **Авто**, чтобы использовать микрофон Windows по умолчанию, или выбери конкретный вход.
 4. Заверши важные записи и голосовые сеансы. Нажми **Подключить эффект** и подтверди запрос администратора. Звук во всех приложениях прервётся на несколько секунд. Если эффект уже подключён, пропусти этот шаг.
 5. Включи звук в нужной программе. В SoundStream открой вкладку **Приложение** и выбери эту программу из списка. Если её нет, нажми значок с круговыми стрелками. Для тихого источника начни с **Авто** и **100%**. Нажми **Проверить**, посмотри на шкалы, затем выбери **Завершить проверку** и **Начать передачу**.
 6. В игре, голосовом чате или программе записи выбери тот же микрофон. Перед передачей другим людям сделай короткую пробную запись.
+
+### Windows 10 и 11
+
+**Поддержка Windows 10 x64 экспериментальная.** Для проверки на десятке рекомендуем 22H2 (сборка 19045). Начиная с Windows 10 версии 2004 (сборка 19041), в том числе на Windows 11, SoundStream при запуске проверяет захват отдельного приложения. Программа открывает поток для собственного процесса и сразу закрывает его, не читая звук, не включая микрофон и не начиная передачу. Успешная проверка означает, что Windows разрешила открыть поток. Конкретный браузер, игра или драйвер микрофона всё ещё могут помешать передаче.
+
+- В **Настройках** видны сборка Windows и результат. Чтобы повторить проверку, нажми **Обновить** в главном окне.
+- Если захват приложения недоступен, выбери **Только саундпад** для звуковых файлов или вручную включи **Весь звук**. Автоматически на весь звук программа не переключается. В Windows N для воспроизведения файлов может понадобиться Media Feature Pack.
+- Для проверки включи звук в браузере, выбери этот браузер и проверь уровни. Подключи эффект, начни передачу и сделай короткую локальную запись с выбранного микрофона. Отдельно проверь файл с саундпада. Если что-то не заработало, укажи сборку, статус или код ошибки и шаг, на котором возникла проблема.
 
 **Совместимость.** SoundStream использует собственный неподписанный аудиоэффект Windows. Система или драйвер могут заблокировать его загрузку. Работа зависит от микрофона и режима захвата. Оставь защиту Windows включённой.
 
@@ -189,7 +205,7 @@ Earlier grants remain valid. SoundStream 1.4.0 was released under [GPL-3.0-only]
 <details>
 <summary>Сборка, тесты и обработка звука</summary>
 
-Для сборки нужна Windows 11 x64 с .NET Framework 4.8. Открой PowerShell в корне проекта.
+Для сборки нужна Windows 10 или 11 x64 с .NET Framework 4.8. Открой PowerShell в корне проекта.
 
 ```powershell
 .\build.ps1 -Tests
@@ -215,7 +231,7 @@ Earlier grants remain valid. SoundStream 1.4.0 was released under [GPL-3.0-only]
 
 **Автор оригинальной программы SoundStream — [step1ight](https://github.com/step1ight)** · [Исходный проект](https://github.com/step1ight/SoundStream)
 
-На SoundStream 1.4.2 действует [лицензия SoundStream 1.0](LICENSE). Её можно прочитать без интернета в установщике или в приложении через **Настройки → ? → Лицензия**.
+На SoundStream 1.5.0 действует [лицензия SoundStream 1.0](LICENSE). Её можно прочитать без интернета в установщике или в приложении через **Настройки → ? → Лицензия**.
 
 - Пользуйся программой бесплатно, в том числе для работы и стримов с монетизацией. Можно изучать, собирать и изменять код.
 - Бесплатно распространяй копии с лицензией и сведениями об авторских правах. В модификациях обязательно укажи **step1ight** как автора оригинала и сохрани ссылку на проект. Отметь, что сборка неофициальная, и укажи, кто её изменил.
@@ -223,7 +239,7 @@ Earlier grants remain valid. SoundStream 1.4.0 was released under [GPL-3.0-only]
 
 Ранее выданные права сохраняются. SoundStream 1.4.0 вышел под [GPL-3.0-only](docs/licenses/GPL-3.0-only.txt). Эта лицензия продолжает действовать для полученных по ней копий и кода.
 
-[Исходный код приложения и установщика 1.4.2](https://github.com/step1ight/SoundStream/releases/download/v1.4.2/SoundStream-source.zip)
+[Исходный код приложения и установщика 1.5.0](https://github.com/step1ight/SoundStream/releases/download/v1.5.0/SoundStream-source.zip)
 
 </details>
 

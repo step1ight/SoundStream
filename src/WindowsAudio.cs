@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace SoundStream
 {
-    // Minimal Core Audio interop for Windows 11 x64. Keep native objects on the
+    // Minimal Core Audio interop for Windows 10/11 x64. Keep native objects on the
     // thread that opened the endpoint, including service acquisition/release.
     internal enum DataFlow { Render, Capture, All }
     internal enum Role { Console, Multimedia, Communications }

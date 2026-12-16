@@ -42,7 +42,24 @@ namespace SoundStream
             IntPtr fn = Marshal.ReadIntPtr(Marshal.ReadIntPtr(obj), slot * IntPtr.Size);
             return (T)(object)Marshal.GetDelegateForFunctionPointer(fn,typeof(T));
         }
-        static void Check(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
+        static void Check(int hr)
+        {
+            if (hr >= 0) return;
+            switch (unchecked((uint)hr))
+            {
+                case 0xC00D36B3: // MF_E_INVALIDSTREAMNUMBER (FirstAudio)
+                    throw new InvalidDataException(Ui.T("В файле нет звуковой дорожки.", "The file has no audio track."), Marshal.GetExceptionForHR(hr));
+                case 0xC00D36B4: // MF_E_INVALIDMEDIATYPE
+                case 0xC00D36BE: // MF_E_INVALID_FILE_FORMAT
+                case 0xC00D36C4: // MF_E_UNSUPPORTED_BYTESTREAM_TYPE
+                case 0xC00D3E98: // MF_E_UNSUPPORTED_FORMAT
+                case 0xC00D5212: // MF_E_TOPO_CODEC_NOT_FOUND
+                    throw new NotSupportedException(Ui.T(
+                        "Windows не распознала формат файла или не нашла подходящий кодек. Попробуй другой файл MP3, WAV или M4A.",
+                        "Windows could not recognize the file format or find a suitable codec. Try another MP3, WAV or M4A file."), Marshal.GetExceptionForHR(hr));
+            }
+            Marshal.ThrowExceptionForHR(hr);
+        }
         static void Release(ref IntPtr p) { if (p != IntPtr.Zero) { Marshal.Release(p); p = IntPtr.Zero; } }
 
         IntPtr reader;
@@ -53,12 +70,31 @@ namespace SoundStream
         byte[] pcm = new byte[0];
         public int Rate { get; private set; }
 
+        // A UI-safe presence check only. Decoder initialization stays on the worker.
+        internal static bool ComponentsPresent()
+        {
+            string system = Environment.SystemDirectory;
+            return !String.IsNullOrEmpty(system) && File.Exists(Path.Combine(system, "mfplat.dll"))
+                && File.Exists(Path.Combine(system, "mfreadwrite.dll")) && File.Exists(Path.Combine(system, "mf.dll"));
+        }
+
+        static NotSupportedException MissingComponents(Exception cause)
+        {
+            return new NotSupportedException(Ui.T(
+                "Компоненты Media Foundation недоступны. В Windows 10/11 N установи Media Feature Pack в дополнительных компонентах Windows и перезагрузи компьютер.",
+                "Media Foundation is unavailable. On Windows 10/11 N, install the Media Feature Pack under Optional features and restart your PC."), cause);
+        }
+
         public MediaReader(string path)
         {
             if (!File.Exists(path)) throw new FileNotFoundException(Ui.T("Не удалось найти звуковой файл.", "Audio file not found."),path);
+            if (!ComponentsPresent()) throw MissingComponents(null);
             try
             {
-                Check(MFStartup(0x00020070, 0));
+                int startup = MFStartup(0x00020070, 0);
+                if (startup < 0) throw new InvalidOperationException(Ui.T(
+                    "Не удалось запустить Media Foundation.", "Could not start Media Foundation.") +
+                    " (0x" + startup.ToString("X8") + ")", Marshal.GetExceptionForHR(startup));
                 started = true;
                 Check(MFCreateSourceReaderFromURL(Path.GetFullPath(path), IntPtr.Zero, out reader));
                 // IMFSourceReader::SetStreamSelection / SetCurrentMediaType
@@ -71,13 +107,19 @@ namespace SoundStream
             }
             catch (Exception ex)
             {
+                bool opened = reader != IntPtr.Zero;
                 Dispose();
-                if (ex is DllNotFoundException)
-                    throw new NotSupportedException(Ui.T("В Windows не установлен компонент Media Foundation.", "Windows Media Foundation is not installed."));
-                if (ex is COMException)
+                if (ex is DllNotFoundException || ex is EntryPointNotFoundException || ex is BadImageFormatException)
+                    throw MissingComponents(ex);
+                if (opened && ex is COMException)
                     throw new InvalidDataException(Ui.T(
-                        "Windows не смогла прочитать этот аудиофайл. Проверь формат MP3, WAV или M4A.",
-                        "Windows could not read this audio file. Check that it is an MP3, WAV or M4A file."),ex);
+                        "Не удалось подготовить звуковую дорожку к воспроизведению.",
+                        "Could not prepare the audio track for playback.") + " (0x" + ex.HResult.ToString("X8") + ")", ex);
+                if (ex is UnauthorizedAccessException || ex is IOException || ex is COMException)
+                    throw new IOException(Ui.T(
+                        "Не удалось открыть аудиофайл. Проверь, что файл доступен для чтения.",
+                        "Could not open the audio file. Check that you have read access to it.") +
+                        " (0x" + ex.HResult.ToString("X8") + ")", ex);
                 throw;
             }
         }

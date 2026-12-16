@@ -95,6 +95,8 @@ namespace SoundStream
             Line(content,Ui.T("1    Выбери источник","1    Choose a source"),true);
             Line(content,Ui.T("Включи музыку в браузере и выбери его в разделе «Приложение». В микс попадёт звук всех вкладок. Если браузера нет в списке, нажми значок обновления вверху окна.",
                 "Play music in your browser and select it under App. The mix includes audio from all tabs. If the browser is missing, click the refresh icon at the top of the window."),false);
+            Line(content,Ui.T("При запуске SoundStream проверяет захват звука одного приложения без доступа к микрофону. Результат виден в настройках. Чтобы повторить проверку, нажми «Обновить» в главном окне.",
+                "At startup SoundStream checks app capture without opening the microphone. See Settings for the result. Click Refresh in the main window to test again."),false);
             Line(content,Ui.T("«Весь звук» захватывает всё, что играет на выбранном выходе, включая уведомления и голоса других игроков. Чтобы избежать эха, выбери отдельный плеер или браузер.",
                 "All audio captures everything playing on the selected output, including notifications and other players’ voices. Pick a single player or browser to avoid echo."),false);
             Line(content,Ui.T("2    Проверь уровни","2    Check the levels"),true);
@@ -149,7 +151,7 @@ namespace SoundStream
                     verifiedId=selected.Id;
                 } else {
                     verifiedId=null;
-                    failedEffectId=selected.Id;
+                    failedEffectId=result==InputProbe.NoResponse ? selected.Id : null;
                     Message(InputProbe.Message(result));
                 }
             } catch(OperationCanceledException) { }

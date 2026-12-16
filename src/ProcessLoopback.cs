@@ -31,7 +31,7 @@ namespace SoundStream
         }
     }
 
-    // Windows 11 per-process loopback. The target's own output remains untouched.
+    // Per-process loopback on supported Windows builds. Playback stays untouched.
     internal sealed class ProcessLoopback : IDisposable
     {
         private readonly int pid;
@@ -74,7 +74,10 @@ namespace SoundStream
             }
             Exception error = initialized.Task.Result;
             if (error != null)
-                throw new InvalidOperationException(Ui.T("Не удалось захватить звук приложения. ", "Could not capture audio from the app. ") + error.Message, error);
+                throw new InvalidOperationException(Ui.T(
+                    "Не удалось захватить звук выбранного приложения. Попробуй другое приложение или нажми «Обновить» для повторной проверки.",
+                    "Could not capture audio from the selected app. Try another app or click Refresh to test again.") +
+                    "\n\n" + error.Message + " (0x" + error.GetBaseException().HResult.ToString("X8") + ")", error);
         }
 
         public void Dispose()
@@ -89,33 +92,59 @@ namespace SoundStream
             if (thread != null && thread != Thread.CurrentThread) thread.Join(2000);
         }
 
+        // Called on an MTA thread. Probe only our own process tree and stop
+        // immediately after Start, without requesting any capture packets.
+        internal static void Probe()
+        {
+            WithLoopback(GetCurrentProcessId(), null);
+        }
+
+        private static void WithLoopback(int targetPid, Action<IAudioCaptureClient, AutoResetEvent> read)
+        {
+            using (var samples = new AutoResetEvent(false))
+            {
+                IAudioClient audio = null;
+                IAudioCaptureClient capture = null;
+                try
+                {
+                    audio = Activate(targetPid);
+                    var format = new WaveFormat {
+                        Tag = 3, Channels = 2, Rate = 48000, BytesPerSecond = 384000,
+                        BlockAlign = 8, Bits = 32
+                    };
+                    const uint loopback = 0x20000, eventCallback = 0x40000, autoConvert = 0x80000000;
+                    Check(audio.Initialize(0, loopback | eventCallback | autoConvert,
+                        0, 0, ref format, IntPtr.Zero));
+                    Check(audio.SetEventHandle(samples.SafeWaitHandle.DangerousGetHandle()));
+                    Guid iid = typeof(IAudioCaptureClient).GUID;
+                    Check(audio.GetService(ref iid, out capture));
+                    int stopped;
+                    Check(audio.Start());
+                    try
+                    {
+                        if (read != null) read(capture, samples);
+                    }
+                    finally { stopped = audio.Stop(); }
+                    Check(stopped);
+                }
+                finally
+                {
+                    try { if (capture != null) Marshal.ReleaseComObject(capture); }
+                    finally { if (audio != null) Marshal.ReleaseComObject(audio); }
+                }
+            }
+        }
+
         private void Run()
         {
             try
             {
                 using (var exited = new ProcessExit(pid))
-                using (var samples = new AutoResetEvent(false))
                 {
-                    IAudioClient audio = null;
-                    IAudioCaptureClient capture = null;
-                    bool started = false;
-                    try
+                    WithLoopback(pid, (capture, samples) =>
                     {
-                        audio = Activate(pid);
-                        var format = new WaveFormat {
-                            Tag = 3, Channels = 2, Rate = 48000, BytesPerSecond = 384000,
-                            BlockAlign = 8, Bits = 32
-                        };
-                        const uint loopback = 0x20000, eventCallback = 0x40000, autoConvert = 0x80000000;
-                        Check(audio.Initialize(0, loopback | eventCallback | autoConvert,
-                            0, 0, ref format, IntPtr.Zero));
-                        Check(audio.SetEventHandle(samples.SafeWaitHandle.DangerousGetHandle()));
-                        Guid iid = typeof(IAudioCaptureClient).GUID;
-                        Check(audio.GetService(ref iid, out capture));
                         var handles = new WaitHandle[] { stop, exited, samples };
                         var data = new float[4096];
-                        Check(audio.Start());
-                        started = true;
                         initialized.TrySetResult(null);
 
                         for (;;)
@@ -156,13 +185,7 @@ namespace SoundStream
                                 onStereo(data, frames);
                             }
                         }
-                    }
-                    finally
-                    {
-                        if (started) audio.Stop();
-                        if (capture != null) Marshal.ReleaseComObject(capture);
-                        if (audio != null) Marshal.ReleaseComObject(audio);
-                    }
+                    });
                 }
             }
             catch (Exception error)
@@ -230,6 +253,9 @@ namespace SoundStream
                 }
             }
         }
+
+        [DllImport("kernel32.dll")]
+        private static extern int GetCurrentProcessId();
 
         [DllImport("kernel32.dll")]
         private static extern SafeWaitHandle OpenProcess(int access, bool inheritHandle, int processId);

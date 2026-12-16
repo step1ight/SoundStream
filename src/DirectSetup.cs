@@ -95,13 +95,11 @@ namespace SoundStream
         }
         public bool Configured()
         {
-            try {
-                if (!File.Exists(AudioPath) || !File.Exists(DllPath) || !File.ReadAllBytes(DllPath).SequenceEqual(Program.Resource("SoundStream.dll")) || !Same(Value(server,""),DllPath) ||
-                    !Same(Value(registration,"FriendlyName"),"SoundStream")) return false;
-                using(var fx=Registry.LocalMachine.OpenSubKey(device+@"\FxProperties"))
-                    return fx!=null && new[]{6,5}.Any(i=>Same(fx.GetValue(Fx+i),ClassId) &&
-                        fx.GetValue(Modes+i)!=null && Compatible(fx.GetValue(Modes+i)));
-            } catch { return false; }
+            if (!File.Exists(AudioPath) || !File.Exists(DllPath) || !File.ReadAllBytes(DllPath).SequenceEqual(Program.Resource("SoundStream.dll")) || !Same(Value(server,""),DllPath) ||
+                !Same(Value(registration,"FriendlyName"),"SoundStream")) return false;
+            using(var fx=Registry.LocalMachine.OpenSubKey(device+@"\FxProperties"))
+                return fx!=null && new[]{6,5}.Any(i=>Same(fx.GetValue(Fx+i),ClassId) &&
+                    fx.GetValue(Modes+i)!=null && Compatible(fx.GetValue(Modes+i)));
         }
 
         int VerifySlot(RegistryKey fx)

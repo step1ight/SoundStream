@@ -131,6 +131,7 @@ namespace SoundStream
             Render(win,"build/example.png",764,714);
             screen.TestTheme();
             screen.TestLanguages();
+            screen.TestCompatibility();
             screen.Reload();
             ((RadioButton)win.FindName("All")).IsChecked = true;
             Render(win,"build/system.png",686,740);
@@ -153,8 +154,14 @@ namespace SoundStream
                 mixer.Read(output,480,2);
                 Assert(output.Max() <= .9601 && m.MixPeak > .95 && m.MixPeak == 0,"Limiter, pad and peak reset");
             }
+            int build=Environment.OSVersion.Version.Build;
+            var real=Task.Run(()=>CaptureSupport.Test(build,ProcessLoopback.Probe,MediaReader.ComponentsPresent()));
+            Assert(real.Wait(9000),"Real app capture probe finishes within time limit");
+            Console.WriteLine(real.Result.Platform+" / "+real.Result.Status);
             Exception err=null;
-            using(var m = new Engine(e=>err=e))
+            if(real.Result.State!=CaptureState.Available)
+                Console.WriteLine("SKIP  Per-app WASAPI preview unavailable on this installation");
+            else using(var m = new Engine(e=>err=e))
             {
                 m.Start(Process.GetCurrentProcess().Id,null,null);
                 m.ReadPad = (o,n) => { for(int i=0; i<n*2;i++)o[i]=.23f; return n; };
@@ -185,10 +192,11 @@ namespace SoundStream
     {
         public void DocumentationSample()
         {
+            support=new CaptureSupport(support.Build,CaptureState.Available,true);
             dev = new Devices {DefaultMic="demo",DefaultSpeaker="headset"};
             dev.Mics.Add(new Device { Id="demo",Name="Микрофон (USB Headset)" });
             dev.Speakers.Add(new Device { Id="headset",Name="Наушники (USB Headset)" });
-            dev.Apps=new List<AppChoice> { new AppChoice { Exe="browser", Name="Яндекс Браузер", Pid=42 } };
+            dev.Apps=new List<AppChoice> { new AppChoice { Exe="browser", Name="Яндекс Браузер", Pid=42 }, AppChoice.PadOnly() };
             apps.ItemsSource=dev.Apps; apps.SelectedIndex=0;
             speakers.ItemsSource=dev.Speakers; speakers.SelectedIndex=0;
             ShowInputs("");
@@ -199,6 +207,13 @@ namespace SoundStream
         {
             Reload();
             await Task.Delay(130);
+            Must(initialCheck!=null,"Window load starts the Windows capability check");
+            await initialCheck;
+            Must(support.State!=CaptureState.Checking && !live && engine==null && bus==null && !openedMic,
+                "Startup check completes without microphone, effect or transmission");
+            var firstProbe=probing;
+            await Execute(Command.Reload);
+            Must(probing!=firstProbe && support.State!=CaptureState.Checking,"Refresh runs a new capability check");
             VerifyLiveTheme();
             await TestSettings();
             foreach(string page in new[]{"setup","help","listening","discord"}) {

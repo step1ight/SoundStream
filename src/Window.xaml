@@ -190,6 +190,17 @@
           </StackPanel>
         </Button>
       </DockPanel>
+      <Border Name="CaptureNotice" Visibility="Collapsed" Background="#2B2620" BorderBrush="#514234" BorderThickness="1"
+              CornerRadius="11" Padding="13,10" Margin="0,0,0,12">
+        <DockPanel>
+          <Button Name="PadsOnly" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center"
+                  Foreground="#69E5B9" Padding="12,8" FontSize="13"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Name="CaptureIssue" FontWeight="SemiBold" Foreground="#FFCA91" TextWrapping="Wrap"/>
+            <TextBlock Name="CaptureTip" Style="{StaticResource Small}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
         <Border Grid.Column="0" Style="{StaticResource Panel}">

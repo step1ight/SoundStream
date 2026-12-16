@@ -78,14 +78,38 @@ namespace SoundStream
             Console.WriteLine("OK  Library bindings, conflicts and persistence without registering hotkeys");
         }
 
+        // On Windows N without Media Foundation, provide the same tones at the
+        // decoder boundary so the converter, queues, mixer and bus are still tested.
+        static void SyntheticInput(PadPlayer.Ring local, PadPlayer.Ring mix)
+        {
+            var input = new float[InputRate];
+            for (int i = 0; i < InputRate / 2; ++i)
+            {
+                input[2 * i] = (float)Tone(i, InputRate, false);
+                input[2 * i + 1] = (float)Tone(i, InputRate, true);
+            }
+            var converter = new StereoConverter(InputRate, Rate, (samples, frames) => {
+                local.Write(samples, 0, 2 * frames, 2);
+                mix.Write(samples, 0, 2 * frames, 2);
+            });
+            converter.Push(input, InputRate / 2);
+            converter.Push(input, 0);
+        }
+
         static void Mix(string wave, DirectBus bus, float[] monitor)
         {
-            using (var feed = new PadPlayer.Feed(wave, Rate, Rate))
+            using (var feed = wave == null ? null : new PadPlayer.Feed(wave, Rate, Rate))
             using (var done = new ManualResetEvent(false))
             {
-                Check(SpinWait.SpinUntil(() => feed.Finished || feed.Mix.Queued >= Rate / 4, 5000),
-                    "Timed out waiting for the WAV decoder");
-                if (feed.Error != null) throw feed.Error;
+                var local = feed == null ? new PadPlayer.Ring(Rate) : feed.Local;
+                var mix = feed == null ? new PadPlayer.Ring(Rate) : feed.Mix;
+                if (feed == null) SyntheticInput(local, mix);
+                else
+                {
+                    Check(SpinWait.SpinUntil(() => feed.Finished || mix.Queued >= Rate / 4, 5000),
+                        "Timed out waiting for the WAV decoder");
+                    if (feed.Error != null) throw feed.Error;
+                }
                 int read = 0, sent = 0;
                 Exception error = null;
                 var block = new float[4800 * 8];
@@ -95,10 +119,11 @@ namespace SoundStream
                     engine.ReadPad = (stereo, count) => {
                         int n = Math.Min(Frames - read, count);
                         if (n == 0) return 0;
-                        if (feed.Error != null) throw feed.Error;
-                        Check(feed.ReadMix(stereo, n, Level) == n, "Mix queue underrun");
+                        if (feed != null && feed.Error != null) throw feed.Error;
+                        int copied = feed == null ? mix.Copy(stereo, n, 2, Level, local.Taken) : feed.ReadMix(stereo, n, Level);
+                        Check(copied == n, "Mix queue underrun");
                         // Advance the virtual headset clock only in memory.
-                        Check(feed.Local.Copy(block, n, 8, Level, -1) == n, "Monitor queue underrun");
+                        Check(local.Copy(block, n, 8, Level, -1) == n, "Monitor queue underrun");
                         Array.Copy(block, 0, monitor, read * 8, n * 8);
                         read += n;
                         return n;
@@ -161,7 +186,9 @@ namespace SoundStream
                         Check(view.ReadSingle(pos) == 0, "Ring cleared after stop");
                 }
             }
-            Console.WriteLine("OK  WAV 44.1 kHz -> Media Foundation -> 48 kHz monitor + Engine -> audio.bin, heartbeat and stop");
+            Console.WriteLine(wave == null
+                ? "OK  Synthetic 44.1 kHz -> 48 kHz monitor + Engine -> audio.bin, heartbeat and stop"
+                : "OK  WAV 44.1 kHz -> Media Foundation -> 48 kHz monitor + Engine -> audio.bin, heartbeat and stop");
         }
 
         public static void Run()
@@ -175,7 +202,9 @@ namespace SoundStream
             {
                 WriteWave(wave);
                 TestLibrary(library, wave);
-                TestBus(bus, wave);
+                bool canDecode = MediaReader.ComponentsPresent();
+                if (!canDecode) Console.WriteLine("SKIP  WAV decoding via PadPlayer.Feed (Windows Media Foundation components missing)");
+                TestBus(bus, canDecode ? wave : null);
             }
             finally
             {

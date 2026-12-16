@@ -8,7 +8,7 @@ $compiler = @('/nologo','/langversion:5','/optimize+','/platform:x64','/codepage
 "/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\PresentationCore.dll",'/r:System.Xaml.dll','/r:System.ServiceProcess.dll',
 '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:Microsoft.CSharp.dll','/res:native\SoundStream.dll,SoundStream.dll',
 '/res:src\Theme.xaml,Theme.xaml','/res:LICENSE,LICENSE')
-$sourceFiles = @('Apps','AudioRefresh','Devices','DeviceWatcher','DirectBus','DirectSetup','InputProbe','Engine','Guide','Library','MediaReader','MusicLevel','ChatAudio',
+$sourceFiles = @('Apps','AudioRefresh','Compatibility','Devices','DeviceWatcher','DirectBus','DirectSetup','InputProbe','Engine','Guide','Library','MediaReader','MusicLevel','ChatAudio',
                  'PadPlayer','ProcessLoopback','Program','Screen','Language','Ui','Theme','ThemeDialog','LicenseView','Shortcuts','Settings','WindowsAudio') | ForEach-Object { "src\$_.cs" }
 $ui = '/res:src\Window.xaml,Window.xaml'
 & "$framework\csc.exe" @compiler $ui /target:winexe "/out:$OutDir\SoundStream.exe" @sourceFiles

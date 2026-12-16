@@ -140,7 +140,7 @@ namespace SoundStream
             browse.ToolTip = select + "…";
             AutomationProperties.SetName(browse,select);
             AutomationProperties.SetName(folder,location);
-            Get<TextBlock>("FolderLabel").Text = updating ? Ui.T("Обновление до версии 1.4.2","Update to version 1.4.2") : location;
+            Get<TextBlock>("FolderLabel").Text = updating ? Ui.T("Обновление до версии 1.5.0","Update to version 1.5.0") : location;
             Get<TextBlock>("UpdateNote").Text = Ui.T("Библиотека, настройки и подключение микрофона сохранятся.",
                 "Your library, settings and microphone connection will stay in place.");
             Get<TextBlock>("Activity").Text = updating ? Ui.T("Обновляем SoundStream","Updating SoundStream")
@@ -241,8 +241,8 @@ namespace SoundStream
             bool notice = message != null;
             Get<TextBlock>("Headline").Text = launchFailed
                 ? Ui.T("Не удалось открыть SoundStream","Could not open SoundStream")
-                : current ? Ui.T("SoundStream 1.4.2 уже установлен","SoundStream 1.4.2 is already installed")
-                : updating ? Ui.T("SoundStream обновлён до 1.4.2","SoundStream updated to 1.4.2")
+                : current ? Ui.T("SoundStream 1.5.0 уже установлен","SoundStream 1.5.0 is already installed")
+                : updating ? Ui.T("SoundStream обновлён до 1.5.0","SoundStream updated to 1.5.0")
                 : Ui.T("SoundStream установлен","SoundStream is installed");
             Get<TextBlock>("Detail").Text = notice ? message() : updating
                 ? Ui.T("Библиотека, настройки и подключение микрофона сохранены.",

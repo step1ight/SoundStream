@@ -17,8 +17,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("SoundStream Setup")]
 [assembly: AssemblyProduct("SoundStream")]
 [assembly: AssemblyCopyright("Copyright © 2026 step1ight")]
-[assembly: AssemblyVersion("1.4.2.0")]
-[assembly: AssemblyFileVersion("1.4.2.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace SoundStream
 {
@@ -35,7 +35,7 @@ namespace SoundStream
             "SoundStream открыт. Закрой его, в том числе в области уведомлений, и нажми «Обновить».",
             "SoundStream is running. Quit it from the system tray, then click Update.",4); } }
         internal static string CloseForUpdate { get { return RunningError.Message; } }
-        const string Release = "1.4.2.0";
+        const string Release = "1.5.0.0";
 
         // Keep both messages so a failed step can be translated on the spot.
         sealed class SetupError : IOException
@@ -90,7 +90,10 @@ namespace SoundStream
                 "F5F0E03AC7A19A9BCE6E98F61E25480955EC6088F80AF14E805606505A9B7029"),
             new Package("1.4.1",
                 "C08A30103C7200712EE67FD5A376A6C6AE520C59489FEBC2EC08CA03245427C8",
-                "2CE3B8125B9F4A1FFF6CA0D4529EA10FF624618D433E7B6526D38D0D0F090D86")
+                "2CE3B8125B9F4A1FFF6CA0D4529EA10FF624618D433E7B6526D38D0D0F090D86"),
+            new Package("1.4.2",
+                "93C19A0E628B18E5DAA55CF20575E5DCDDBC8ADF8839BF9635B237BD34902E48",
+                "E11524BC0F80823899466151203D483A0842FDCBCEA3C71DA98673E608239A98")
         };
         static Package PreviousPackage(string version)
         {
@@ -469,8 +472,8 @@ namespace SoundStream
                     string setupHash = Fingerprint(Self);
                     if ((!Array.Exists(Previous,p => Same(state.InstallerHash,p.Setup)) && !Same(state.InstallerHash,setupHash)) ||
                         (PreviousPackage(state.Version) == null && state.Version != Release))
-                        throw new SetupError("Эта версия SoundStream не подходит для обновления до 1.4.2. Файлы не изменены.",
-                            "This version of SoundStream cannot be updated to 1.4.2. Your files are unchanged.");
+                        throw new SetupError("Эта версия SoundStream не подходит для обновления до 1.5.0. Файлы не изменены.",
+                            "This version of SoundStream cannot be updated to 1.5.0. Your files are unchanged.");
                     ValidateImages(state.App,state.Image);
                     using (var key = Registry.CurrentUser.OpenSubKey(Entry,true))
                     {

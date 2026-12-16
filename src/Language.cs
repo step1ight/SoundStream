@@ -56,7 +56,7 @@ namespace SoundStream
             single.Content=Ui.T("Приложение","App");
             all.Content=Ui.T("Весь звук","All audio");
             Icon("Discord","Discord",Ui.T("Discord · Проверить микрофон и настройки голоса","Discord · Check input and voice settings"));
-            Icon("Reload",Ui.T("Обновить","Refresh"),WithKey(Ui.T("Обновить приложения и устройства","Refresh apps and devices"),Command.Reload));
+            Icon("Reload",Ui.T("Обновить","Refresh"),WithKey(Ui.T("Обновить список и проверить захват приложения","Refresh sources and check app capture"),Command.Reload));
             Icon("Settings",Ui.T("Настройки","Settings"),Ui.T("Настройки и горячие клавиши","Settings and shortcuts"));
             Btn("Sound").ToolTip=Ui.T("Выбрать выход для звуков из библиотеки","Select an output for soundboard playback");
             musicOn.ToolTip=WithKey(Ui.T("Включить или заглушить источник в миксе","Mute or unmute the source in the mix"),Command.Music);
@@ -99,6 +99,9 @@ namespace SoundStream
             if (installing) {
                 hint.Text=Ui.T("Проверяю микрофон. Передача музыки выключена.","Checking the microphone. Music streaming is off.");
                 warn=true;
+            } else if(BlockedSource && !active) {
+                hint.Text=support.Status;
+                if(support.State!=CaptureState.Checking) {hint.Text+="\n\n"+support.Advice;warn=true;}
             } else if(active && !live) {
                 hint.Text=Ui.T("Включи музыку и заговори. Во время проверки звук в микрофон не передаётся.",
                                "Play music and speak to check the levels. The mix stays out of the microphone during this test.");

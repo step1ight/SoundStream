@@ -70,6 +70,10 @@ namespace SoundStream
                 (Ui.English?en:ru).IsChecked=true;
                 caption.VerticalAlignment=VerticalAlignment.Center;
                 heading.Children.Add(caption);
+                compatibilityLine=Line(header,"",false);
+                compatibilityLine.Name="CaptureStatus";
+                compatibilityLine.FontSize=13;
+                compatibilityLine.LineHeight=18;
                 var pin=SettingSwitch(header,"Pin",w.Topmost);
                 var enabled=SettingSwitch(header,"Enabled",commandsEnabled);
                 var levels=new DockPanel {Margin=new Thickness(0,11,0,0)};
@@ -193,6 +197,7 @@ namespace SoundStream
                     else refresh(error);
                 };
                 Action translate=()=>{
+                    ShowCompatibility();
                     caption.Text=Ui.T("Настройки","Settings");
                     dlg.Title="SoundStream  ·  "+caption.Text;
                     help.ToolTip=Ui.T("Справка по SoundStream","SoundStream help");
@@ -214,7 +219,7 @@ namespace SoundStream
                 help.Click+=(s,e)=>{finish();Help();};
                 dlg.ShowDialog();
             }
-            finally { capture=null; settings=null; }
+            finally { compatibilityLine=null; capture=null; settings=null; }
         }
     }
 }

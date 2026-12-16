@@ -1,0 +1,8 @@
+/build/
+/native/*.lib
+/native/*.exp
+/native/*.res
+*.user
+*.pdb
+.vs/
+

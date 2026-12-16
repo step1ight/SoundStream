@@ -12,7 +12,8 @@ using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("SoundStream")]
 [assembly: AssemblyProduct("SoundStream")]
 [assembly: AssemblyDescription("Music, soundboard and voice for your microphone")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.2.0")]
+[assembly: AssemblyCopyright("Copyright © 2026 step1ight")]
 
 namespace SoundStream
 {
@@ -41,7 +42,7 @@ namespace SoundStream
                     new DirectSetup(id).Change(args[0]=="--detach",new System.Security.Principal.SecurityIdentifier(args[2]));
                     return 0;
                 } catch (Exception ex) {
-                    MessageBox.Show(ex.Message, Ui.T("SoundStream · Настройка микрофона","SoundStream · Microphone setup"),MessageBoxButton.OK,MessageBoxImage.Error);
+                    ThemeDialog.Show(ex.Message, Ui.T("SoundStream · Настройка микрофона","SoundStream · Microphone setup"),MessageBoxButton.OK,MessageBoxImage.Error);
                     return 1;
                 }
             }
@@ -57,7 +58,7 @@ namespace SoundStream
                 try { return Launch(); }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.GetBaseException().Message, "SoundStream", MessageBoxButton.OK, MessageBoxImage.Error);
+                    ThemeDialog.Show(ex.GetBaseException().Message, "SoundStream", MessageBoxButton.OK, MessageBoxImage.Error);
                     return 1;
                 }
             }
@@ -72,6 +73,7 @@ namespace SoundStream
         static int Launch()
         {
             var app = new Application();
+            Theme.Install();
             var win = (Window)XamlReader.Load(new MemoryStream(Resource("Window.xaml")));
             var screen = new Screen(win);
             app.DispatcherUnhandledException += (s, e) => {

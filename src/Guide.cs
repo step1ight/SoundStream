@@ -123,8 +123,11 @@ namespace SoundStream
                 "Check microphone access and audio enhancements in Windows. Click the Discord icon at the top for an input check and tips. Some players block capture. Apps that access the device directly may bypass effects."),false);
             Line(content,Ui.T("Windows может заблокировать неподписанный эффект. Если он отключился, нажми «Восстановить». Если эффект снова не отвечает, его можно отключить в главном окне. Оставь защиту Windows включённой.",
                 "Windows may block an unsigned effect. If the effect disconnects, click Repair. If it still does not respond, disconnect it in the main window. Keep Windows security features enabled."),false);
+            content.Children.Add(new TextBlock { Text=Ui.T("Автор оригинальной программы SoundStream — step1ight", "Original author of SoundStream — step1ight") + "\nhttps://github.com/step1ight/SoundStream", TextWrapping=TextWrapping.Wrap, Foreground=Color("#A1ADBF"),
+                FontSize=13, Margin=new Thickness(0,16,0,0) });
             var actions=new WrapPanel(); content.Children.Add(actions);
             Option(actions,Ui.T("Параметры звука","Sound settings"),()=>Open("ms-settings:sound"),false);
+            Option(actions,Ui.T("Лицензия","License"),()=>LicenseView.Show(help),false);
             Option(actions,Ui.T("Понятно","Got it"),()=>help.Close(),true).IsCancel=true;
             help.ShowDialog();
         }
@@ -195,7 +198,7 @@ namespace SoundStream
                         verifiedId=null;
                         done=true;
                     } catch(OperationCanceledException) { }
-                    catch(Exception ex) {MessageBox.Show(dlg,ex.Message,"SoundStream");}
+                    catch(Exception ex) {ThemeDialog.Show(dlg,ex.Message,"SoundStream");}
                     finally {installing=false;row.IsEnabled=true;SetTarget();View();}
                     if(done)dlg.Close();
                 };

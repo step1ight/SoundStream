@@ -133,7 +133,7 @@ namespace SoundStream
             {
                 storageError = ex.HResult;
                 saveFailed = true;
-                if (view == null) MessageBox.Show(owner,StorageIssue(),"SoundStream");
+                if (view == null) ThemeDialog.Show(owner,StorageIssue(),"SoundStream");
             }
             Sync();
             Refresh(select);
@@ -152,7 +152,7 @@ namespace SoundStream
             }
             if (!AudioPath(path) || !File.Exists(path))
             {
-                MessageBox.Show(view ?? owner,Ui.T("Выбери существующий файл MP3, WAV или M4A.",
+                ThemeDialog.Show(view ?? owner,Ui.T("Выбери существующий файл MP3, WAV или M4A.",
                     "Choose an existing MP3, WAV or M4A file."),"SoundStream");
                 return;
             }
@@ -585,7 +585,7 @@ namespace SoundStream
               <Style.Triggers><DataTrigger Binding='{Binding Text,ElementName=Search}' Value=''><Setter Property='Visibility' Value='Visible'/></DataTrigger></Style.Triggers>
             </Style></TextBlock.Style>
           </TextBlock>
-          <TextBox Name='Search' Background='Transparent' BorderThickness='0' Foreground='#F5F6F8' CaretBrush='#69E5B9' VerticalContentAlignment='Center' Padding='0'/>
+          <TextBox Name='Search' Background='Transparent' BorderThickness='0' Foreground='#F5F6F8' CaretBrush='#69E5B9' SelectionBrush='#499F85' VerticalContentAlignment='Center' Padding='0'/>
         </Grid>
       </DockPanel>
     </Border>
@@ -593,27 +593,8 @@ namespace SoundStream
       <Grid>
         <ListBox Name='Items' BorderThickness='0' Background='Transparent' Foreground='#F5F6F8'
           HorizontalContentAlignment='Stretch' ScrollViewer.HorizontalScrollBarVisibility='Disabled'
-          ScrollViewer.VerticalScrollBarVisibility='Visible' VirtualizingPanel.ScrollUnit='Pixel'
+          ScrollViewer.VerticalScrollBarVisibility='Auto' VirtualizingPanel.ScrollUnit='Pixel'
           VirtualizingPanel.IsVirtualizing='True' VirtualizingPanel.VirtualizationMode='Recycling'>
-          <ListBox.Resources>
-            <Style TargetType='ScrollBar'>
-              <Setter Property='Width' Value='10'/>
-              <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'>
-                <Track Name='PART_Track' IsDirectionReversed='True' Orientation='Vertical' Margin='3,4,0,4'>
-                  <Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageUpCommand' Opacity='0'/></Track.DecreaseRepeatButton>
-                  <Track.Thumb><Thumb MinHeight='18' Cursor='Hand'>
-                    <Thumb.Template><ControlTemplate TargetType='Thumb'>
-                      <Border Name='Grip' Background='#505B69' CornerRadius='4'/>
-                      <ControlTemplate.Triggers>
-                        <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Grip' Property='Background' Value='#8290A2'/></Trigger>
-                      </ControlTemplate.Triggers>
-                    </ControlTemplate></Thumb.Template>
-                  </Thumb></Track.Thumb>
-                  <Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageDownCommand' Opacity='0'/></Track.IncreaseRepeatButton>
-                </Track>
-              </ControlTemplate></Setter.Value></Setter>
-            </Style>
-          </ListBox.Resources>
           <ListBox.ItemContainerStyle>
             <Style TargetType='ListBoxItem'>
               <Setter Property='Width' Value='{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollContentPresenter}}}'/>

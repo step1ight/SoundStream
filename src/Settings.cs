@@ -112,7 +112,6 @@ namespace SoundStream
 
                 var list=new StackPanel();
                 var scroll=new ScrollViewer {VerticalScrollBarVisibility=ScrollBarVisibility.Auto, Content=list};
-                scroll.Resources[typeof(ScrollBar)]=w.Resources["SettingsScroll"];
                 root.Children.Add(new Border {
                     Background=Color("#1B1F25"), BorderBrush=Color("#2C333C"), BorderThickness=new Thickness(1), CornerRadius=new CornerRadius(12),
                     Margin=new Thickness(24,0,24,4), Padding=new Thickness(0,4,0,4),

@@ -163,7 +163,7 @@ namespace SoundStream
                 Unbind();
                 if (source != null && !source.IsDisposed) source.RemoveHook(HandleKey);
                 try { Release(engine,bus); }
-                catch (Exception ex) { MessageBox.Show(ex.Message, "SoundStream"); }
+                catch (Exception ex) { ThemeDialog.Show(ex.Message, "SoundStream"); }
                 library.Dispose();
                 player.Dispose();
                 Save();
@@ -294,7 +294,7 @@ namespace SoundStream
         void Message(string text)
         {
             if (!disposed && !closeRequested)
-                MessageBox.Show(w, text, "SoundStream", MessageBoxButton.OK, MessageBoxImage.Information);
+                ThemeDialog.Show(settings ?? w, text, "SoundStream", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         void Open(string uri)
         {
@@ -641,11 +641,13 @@ namespace SoundStream
                     if (items == null) return;
                     for (int j=0; j<items.Length && n+j<4; j++) SetClip(n+j, items[j]);
                 };
-                var menu = new ContextMenu();
-                var pick = new MenuItem();
-                var bind = new MenuItem();
+                var menu = Theme.Popup();
+                var pick = Theme.ActionItem("M2,7 Q2,5 4,5 H9 L12,8 H20 Q22,8 22,10 V18 Q22,20 20,20 H4 Q2,20 2,18 Z M2,11 H22");
+                var bind = Theme.ActionItem("M2,7 Q2,5 4,5 H20 Q22,5 22,7 V17 Q22,19 20,19 H4 Q2,19 2,17 Z M6,9 H6.3 M10,9 H10.3 M14,9 H14.3 M18,9 H18.3 M6,12 H6.3 M10,12 H10.3 M14,12 H14.3 M18,12 H18.3 M8,15 H16");
                 bind.Click += (s,e) => { if (n < library.Count) library.Bind(n); else Pick(n); };
-                var clear = new MenuItem();
+                var clear = Theme.ActionItem("M21,12 A9,9 0 1 1 3,12 A9,9 0 1 1 21,12 M8,12 H16");
+                clear.Tag="Remove";
+                menu.Opened+=(s,e)=>clear.IsEnabled=!String.IsNullOrEmpty(library.PathAt(n));
                 pick.Click += (s,e) => Pick(n);
                 clear.Click += (s,e) => SetClip(n,"");
                 menu.Items.Add(pick);

@@ -30,14 +30,18 @@ namespace SoundStream
 
         internal static void Render(Window w, string file, int width, int height)
         {
-            var root = (FrameworkElement)w.Content;
+            RenderElement((FrameworkElement)w.Content,w.Background,file,width,height);
+        }
+        internal static void RenderElement(FrameworkElement root, Brush background, string file,int width,int height)
+        {
+            if(!root.IsInitialized) {root.BeginInit();root.EndInit();}
             root.Measure(new Size(width,height));
             root.Arrange(new Rect(0,0,width,height));
             root.UpdateLayout();
             var view = new DrawingVisual();
             using (var ctx = view.RenderOpen()) {
-                ctx.DrawRectangle(w.Background,null,new Rect(0,0,width,height));
-                ctx.DrawRectangle(new VisualBrush(root) { Stretch=Stretch.None, AlignmentX=AlignmentX.Center, AlignmentY=AlignmentY.Center }, null, new Rect(0,0,width,height));
+                ctx.DrawRectangle(background,null,new Rect(0,0,width,height));
+                ctx.DrawRectangle(new VisualBrush(root) { AutoLayoutContent=false, Stretch=Stretch.None, AlignmentX=AlignmentX.Center, AlignmentY=AlignmentY.Center }, null, new Rect(0,0,width,height));
             }
             var bmp = new RenderTargetBitmap(width,height,96,96, PixelFormats.Pbgra32);
             bmp.Render(view);
@@ -49,6 +53,7 @@ namespace SoundStream
         static void Test(string[] args)
         {
             var app = new Application();
+            Theme.Install();
             Directory.CreateDirectory("build");
             var win = (Window)XamlReader.Load(new MemoryStream(Program.Resource("Window.xaml")));
             var screen = new Screen(win);
@@ -124,6 +129,7 @@ namespace SoundStream
             } finally { Directory.Delete(folder,true); }
             screen.DocumentationSample();
             Render(win,"build/example.png",764,714);
+            screen.TestTheme();
             screen.TestLanguages();
             screen.Reload();
             ((RadioButton)win.FindName("All")).IsChecked = true;
@@ -193,6 +199,7 @@ namespace SoundStream
         {
             Reload();
             await Task.Delay(130);
+            VerifyLiveTheme();
             await TestSettings();
             foreach(string page in new[]{"setup","help","listening","discord"}) {
                 if (page=="setup" && setup==null) continue;
@@ -208,6 +215,7 @@ namespace SoundStream
             library.Show();
             await Task.Delay(120);
             var openLibrary=w.OwnedWindows.Cast<Window>().First(x=>x.IsVisible);
+            VerifyLibraryTheme(openLibrary);
             ChangeLanguage(true);
             if(!openLibrary.Title.Contains("Sound library")) throw new Exception("Open library language");
             ChangeLanguage(false);

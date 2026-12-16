@@ -94,6 +94,7 @@ namespace SoundStream
             Get<RadioButton>(Ui.English ? "Eu" : "Ru").IsChecked = true;
             Get<RadioButton>("Ru").Checked += (s,e) => ChooseLanguage(false);
             Get<RadioButton>("Eu").Checked += (s,e) => ChooseLanguage(true);
+            Get<Button>("License").Click += (s,e) => LicenseView.Show(window);
             Refresh();
             primary.Click += async (s, e) => {
                 if (busy) return;
@@ -110,7 +111,7 @@ namespace SoundStream
             Ui.English = english;
             Refresh();
             if (!Ui.Save())
-                MessageBox.Show(window,Ui.T("Не удалось сохранить язык. Выбор действует до закрытия мастера.",
+                ThemeDialog.Show(window,Ui.T("Не удалось сохранить язык. Выбор действует до закрытия мастера.",
                     "Could not save the language. This choice will last until you close setup."),
                     "SoundStream", MessageBoxButton.OK,MessageBoxImage.Warning);
         }
@@ -122,15 +123,24 @@ namespace SoundStream
             window.Title = updating ? Ui.T("Обновление SoundStream","Update SoundStream")
                                     : Ui.T("Установка SoundStream","Install SoundStream");
             Get<TextBlock>("Subtitle").Text = Ui.T("Музыка, звуки и голос в одном микрофоне","Music, sound effects and voice in one microphone");
-            Get<TextBlock>("Offline").Text = Ui.T("Интернет не нужен","No internet required");
-            Get<TextBlock>("Offline").Visibility = complete ? Visibility.Collapsed : Visibility.Visible;
+            var license = Get<Button>("License");
+            license.IsEnabled = !busy;
+            string label = Ui.T("Лицензия SoundStream","SoundStream license");
+            Get<TextBlock>("LicenseLabel").Text = label;
+            AutomationProperties.SetName(license,label);
+            var consent = Get<TextBlock>("Consent");
+            consent.Visibility = complete || busy ? Visibility.Collapsed : Visibility.Visible;
+            consent.Text = updating
+                ? Ui.T("При обновлении ты принимаешь условия лицензии.","By updating, you accept the license terms.")
+                : Ui.T("При установке ты принимаешь условия лицензии.","By installing, you accept the license terms.");
+            AutomationProperties.SetHelpText(primary, complete || busy ? "" : consent.Text);
             var browse = Get<Button>("Browse");
             string location = Ui.T("Папка установки","Installation folder");
             string select = Ui.T("Выбрать папку","Choose folder");
             browse.ToolTip = select + "…";
             AutomationProperties.SetName(browse,select);
             AutomationProperties.SetName(folder,location);
-            Get<TextBlock>("FolderLabel").Text = updating ? Ui.T("Обновление до версии 1.4","Update to version 1.4") : location;
+            Get<TextBlock>("FolderLabel").Text = updating ? Ui.T("Обновление до версии 1.4.2","Update to version 1.4.2") : location;
             Get<TextBlock>("UpdateNote").Text = Ui.T("Библиотека, настройки и подключение микрофона сохранятся.",
                 "Your library, settings and microphone connection will stay in place.");
             Get<TextBlock>("Activity").Text = updating ? Ui.T("Обновляем SoundStream","Updating SoundStream")
@@ -231,8 +241,8 @@ namespace SoundStream
             bool notice = message != null;
             Get<TextBlock>("Headline").Text = launchFailed
                 ? Ui.T("Не удалось открыть SoundStream","Could not open SoundStream")
-                : current ? Ui.T("SoundStream 1.4 уже установлен","SoundStream 1.4 is already installed")
-                : updating ? Ui.T("SoundStream обновлён до 1.4","SoundStream updated to 1.4")
+                : current ? Ui.T("SoundStream 1.4.2 уже установлен","SoundStream 1.4.2 is already installed")
+                : updating ? Ui.T("SoundStream обновлён до 1.4.2","SoundStream updated to 1.4.2")
                 : Ui.T("SoundStream установлен","SoundStream is installed");
             Get<TextBlock>("Detail").Text = notice ? message() : updating
                 ? Ui.T("Библиотека, настройки и подключение микрофона сохранены.",

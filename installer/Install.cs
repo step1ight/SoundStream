@@ -16,8 +16,9 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("SoundStream Setup")]
 [assembly: AssemblyProduct("SoundStream")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyCopyright("Copyright © 2026 step1ight")]
+[assembly: AssemblyVersion("1.4.2.0")]
+[assembly: AssemblyFileVersion("1.4.2.0")]
 
 namespace SoundStream
 {
@@ -34,7 +35,7 @@ namespace SoundStream
             "SoundStream открыт. Закрой его, в том числе в области уведомлений, и нажми «Обновить».",
             "SoundStream is running. Quit it from the system tray, then click Update.",4); } }
         internal static string CloseForUpdate { get { return RunningError.Message; } }
-        const string Release = "1.4.0.0";
+        const string Release = "1.4.2.0";
 
         // Keep both messages so a failed step can be translated on the spot.
         sealed class SetupError : IOException
@@ -83,7 +84,13 @@ namespace SoundStream
                 "8C353652512D447DEA8AEAF985D41B80F643B4BE89C3903033C588E17ED8A085"),
             new Package("1.3.0",
                 "EDCE10C428BE118C9141B0156CBF5AF336DCFF992ED75B913CE72D800FF254F1",
-                "2C0A8DD27129E07C293737BA72A51B8916416927A9420C5A47871A61862DC0D8")
+                "2C0A8DD27129E07C293737BA72A51B8916416927A9420C5A47871A61862DC0D8"),
+            new Package("1.4.0",
+                "921304758BC79102232AE0E0212311A6A8D602EF20A2622F941EB7E32FCAF170",
+                "F5F0E03AC7A19A9BCE6E98F61E25480955EC6088F80AF14E805606505A9B7029"),
+            new Package("1.4.1",
+                "C08A30103C7200712EE67FD5A376A6C6AE520C59489FEBC2EC08CA03245427C8",
+                "2CE3B8125B9F4A1FFF6CA0D4529EA10FF624618D433E7B6526D38D0D0F090D86")
         };
         static Package PreviousPackage(string version)
         {
@@ -136,6 +143,7 @@ namespace SoundStream
                 if (args.Length == 0)
                 {
                     var app = new Application();
+                    Theme.Install();
                     Record installed = LoadRecord(true);
                     if (installed == null) return app.Run(Wizard.Create(DefaultFolder,Install,Launch));
                     bool current = Same(installed.Version,Release) &&
@@ -183,12 +191,12 @@ namespace SoundStream
             catch (Win32Exception ex)
             {
                 if (ex.NativeErrorCode == 1223) return 1223;
-                MessageBox.Show(ErrorText(ex),Product,MessageBoxButton.OK,MessageBoxImage.Error);
+                ThemeDialog.Show(ErrorText(ex),Product,MessageBoxButton.OK,MessageBoxImage.Error);
                 return 1;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ErrorText(ex),Product,MessageBoxButton.OK,MessageBoxImage.Error);
+                ThemeDialog.Show(ErrorText(ex),Product,MessageBoxButton.OK,MessageBoxImage.Error);
                 return 1;
             }
         }
@@ -282,7 +290,7 @@ namespace SoundStream
         {
             if (Admin())
             {
-                MessageBox.Show(Ui.T("Открой SoundStream через меню «Пуск», чтобы запустить программу без прав администратора.",
+                ThemeDialog.Show(Ui.T("Открой SoundStream через меню «Пуск», чтобы запустить программу без прав администратора.",
                     "Open SoundStream from the Start menu to run it without administrator privileges."),Product);
                 return;
             }
@@ -461,8 +469,8 @@ namespace SoundStream
                     string setupHash = Fingerprint(Self);
                     if ((!Array.Exists(Previous,p => Same(state.InstallerHash,p.Setup)) && !Same(state.InstallerHash,setupHash)) ||
                         (PreviousPackage(state.Version) == null && state.Version != Release))
-                        throw new SetupError("Эта версия SoundStream не подходит для обновления до 1.4. Файлы не изменены.",
-                            "This version of SoundStream cannot be updated to 1.4. Your files are unchanged.");
+                        throw new SetupError("Эта версия SoundStream не подходит для обновления до 1.4.2. Файлы не изменены.",
+                            "This version of SoundStream cannot be updated to 1.4.2. Your files are unchanged.");
                     ValidateImages(state.App,state.Image);
                     using (var key = Registry.CurrentUser.OpenSubKey(Entry,true))
                     {
@@ -711,7 +719,7 @@ namespace SoundStream
                 ? Ui.T("Удалить SoundStream и его аудиоэффекты? Для отключения эффекта понадобятся права администратора. На несколько секунд прервётся звук Windows.",
                        "Uninstall SoundStream and its audio effects? Removing the effects requires administrator permission. Windows audio will pause for a few seconds.")
                 : Ui.T("Удалить SoundStream и его ярлык?","Uninstall SoundStream and remove its shortcut?");
-            if (MessageBox.Show(question + "\n\n" + Ui.T("Звуки, библиотека и личные настройки останутся на компьютере.",
+            if (ThemeDialog.Show(question + "\n\n" + Ui.T("Звуки, библиотека и личные настройки останутся на компьютере.",
                 "Your sound files, library and settings will stay on this PC."),
                 Ui.T("Удаление SoundStream","Uninstall SoundStream"),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)
                 != MessageBoxResult.Yes) return;
@@ -784,7 +792,7 @@ namespace SoundStream
             if (OwnedFile(Shortcut,state.LinkHash)) File.Delete(Shortcut);
             Forget(state.Token);
             bool kept = File.Exists(state.App) || File.Exists(Shortcut);
-            MessageBox.Show(Ui.T("SoundStream удалён.","SoundStream has been uninstalled.") +
+            ThemeDialog.Show(Ui.T("SoundStream удалён.","SoundStream has been uninstalled.") +
                 (reboot ? " " + Ui.T("Для завершения удаления перезагрузи компьютер.",
                     "Restart your PC to finish uninstalling.") : "") +
                 (kept ? "\n\n" + Ui.T("Изменённые файлы оставлены на месте.","Modified files were left in place.") : ""),

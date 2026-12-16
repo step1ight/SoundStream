@@ -13,8 +13,7 @@ namespace SoundStream
         void InitLanguage()
         {
             Get<Border>("SourceInfo").ToolTip=new ToolTip {
-                Background=Color("#20262E"), Foreground=Color("#EDF1F6"), BorderBrush=Color("#414C59"),
-                Padding=new Thickness(13,10,13,10), FontSize=13, Content=hint,
+                Padding=new Thickness(13,10,13,10), ContentTemplate=null, Content=hint,
                 Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom, VerticalOffset=4
             };
             Labels();

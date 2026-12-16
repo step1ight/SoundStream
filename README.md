@@ -5,8 +5,8 @@
 <h1 align="center">SoundStream</h1>
 
 <p align="center">
-  Музыка из браузера, звуки с горячих клавиш и голос в одном микрофоне.<br>
-  Mix browser audio, soundboard clips and your voice through one microphone.
+  Звук выбранного приложения, файлы с саундпада и твой голос в одном микрофоне.<br>
+  Mix audio from a selected app, soundboard clips and your voice through one microphone.
 </p>
 
 <p align="center">
@@ -24,9 +24,9 @@
 <details name="soundstream-language">
 <summary><strong>English</strong> &nbsp;·&nbsp; Setup, controls and compatibility</summary>
 
-### Play music through your microphone
+### Send audio from an app to your microphone
 
-Start a track in a browser, select the browser in SoundStream and keep your microphone selected in your game or recording app. You hear the track through your usual headphones. The microphone carries the track and your voice together. You can also play local clips with shortcuts.
+Select a browser, media player, game or another app in SoundStream. Everything the app plays can go to your microphone, including music, video audio, game effects and notifications. You still hear the audio through your headphones. To share the mix with your voice, select the same microphone in your game, voice chat or recording app.
 
 ![SoundStream mixing audio from Google Chrome with a USB headset microphone](docs/window-en.png)
 
@@ -36,7 +36,7 @@ Start a track in a browser, select the browser in SoundStream and keep your micr
 2. Open **Settings** with the gear icon. Choose **EU** for English or **RU** for Russian. Use **?** in the same window for help.
 3. Under **Voice**, leave **Auto** selected to follow the Windows default microphone or choose a specific input.
 4. Finish any important recordings or voice sessions. Click **Connect effect** and approve the administrator prompt. Windows audio will pause for a few seconds. If the effect is already connected, skip this step.
-5. Play music, choose **App** and select the browser or player. Use the refresh icon if it is missing. Try **Auto** at **100%** for quiet sources. Use **Check levels** for a preview, then **End test** and **Start streaming**.
+5. Start playing audio in the app you want to share. In SoundStream, choose **App** and select it from the list. If it’s missing, click the refresh icon. Try **Auto** at **100%** for quiet sources. Use **Check levels** for a preview, then **End test** and **Start streaming**.
 6. Select the same microphone in your game, chat or recorder. Make a short local test recording before sharing audio with others.
 
 **Compatibility.** SoundStream uses its own unsigned Windows audio effect. Windows or your audio driver may prevent it from loading. Support varies by microphone and capture mode. Keep Windows security enabled.
@@ -113,9 +113,9 @@ The native Audio Processing Object (APO) mixes voice with 48 kHz mono audio from
 <details name="soundstream-language" open>
 <summary><strong>Русский</strong> &nbsp;·&nbsp; Установка, управление и совместимость</summary>
 
-### Как передать музыку в микрофон
+### Как передать звук приложения в микрофон
 
-Включи трек в Яндекс Музыке, выбери браузер в SoundStream и оставь свой микрофон в игре или программе записи. В наушниках ты слышишь музыку как обычно. В микрофон поступают трек и твой голос вместе. Файлы из библиотеки можно запускать горячими клавишами.
+Выбери в SoundStream браузер, плеер, игру или другую программу. В микрофон попадёт весь звук, который она воспроизводит, включая музыку, звук из видео, игровые эффекты и уведомления. В наушниках ты продолжишь слышать всё как обычно. Чтобы передать этот звук вместе с голосом, выбери тот же микрофон в игре, голосовом чате или программе записи.
 
 ![Главное окно SoundStream с браузером и микрофоном USB-гарнитуры](docs/window.png)
 
@@ -125,7 +125,7 @@ The native Audio Processing Object (APO) mixes voice with 48 kHz mono audio from
 2. Открой **Настройки** по шестерёнке. Выбери **RU** для русского или **EU** для английского. Значок **?** в этом же окне открывает справку.
 3. В блоке **Голос** оставь **Авто**, чтобы использовать микрофон Windows по умолчанию, или выбери конкретный вход.
 4. Заверши важные записи и голосовые сеансы. Нажми **Подключить эффект** и подтверди запрос администратора. Звук во всех приложениях прервётся на несколько секунд. Если эффект уже подключён, пропусти этот шаг.
-5. Включи музыку, выбери **Приложение** и укажи браузер или плеер. Если его нет в списке, нажми значок с круговыми стрелками. Для тихого источника начни с **Авто** и **100%**. Нажми **Проверить**, посмотри на шкалы, затем выбери **Завершить проверку** и **Начать передачу**.
+5. Включи звук в нужной программе. В SoundStream открой вкладку **Приложение** и выбери эту программу из списка. Если её нет, нажми значок с круговыми стрелками. Для тихого источника начни с **Авто** и **100%**. Нажми **Проверить**, посмотри на шкалы, затем выбери **Завершить проверку** и **Начать передачу**.
 6. В игре, голосовом чате или программе записи выбери тот же микрофон. Перед передачей другим людям сделай короткую пробную запись.
 
 **Совместимость.** SoundStream использует собственный неподписанный аудиоэффект Windows. Система или драйвер могут заблокировать его загрузку. Работа зависит от микрофона и режима захвата. Оставь защиту Windows включённой.

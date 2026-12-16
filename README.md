@@ -32,7 +32,7 @@ Select a browser, media player, game or another app in SoundStream. Everything t
 
 ### Get started
 
-1. Download [SoundStream-Setup.exe](https://github.com/step1ight/SoundStream/releases/download/v1.5.0/SoundStream-Setup.exe), run it and choose a folder. The package includes the app and its Windows audio effect. To update an official 1.0–1.4.2 installation, close SoundStream first and choose **Update**.
+1. Download [SoundStream-Setup.exe](https://github.com/step1ight/SoundStream/releases/download/v1.5.0/SoundStream-Setup.exe), run it and choose a folder. The package includes the app and its Windows audio effect. To update, close SoundStream and click **Update**.
 2. Open **Settings** with the gear icon. Choose **EU** for English or **RU** for Russian. Use **?** in the same window for help.
 3. Under **Voice**, leave **Auto** selected to follow the Windows default microphone or choose a specific input.
 4. Finish any important recordings or voice sessions. Click **Connect effect** and approve the administrator prompt. Windows audio will pause for a few seconds. If the effect is already connected, skip this step.
@@ -145,7 +145,7 @@ Earlier grants remain valid. SoundStream 1.4.0 was released under [GPL-3.0-only]
 
 ### Первый запуск
 
-1. Скачай [SoundStream-Setup.exe](https://github.com/step1ight/SoundStream/releases/download/v1.5.0/SoundStream-Setup.exe), запусти его и выбери папку. Программа и аудиоэффект Windows входят в установщик. Для обновления официальных версий 1.0–1.4.2 закрой SoundStream и нажми **Обновить**.
+1. Скачай [SoundStream-Setup.exe](https://github.com/step1ight/SoundStream/releases/download/v1.5.0/SoundStream-Setup.exe), запусти его и выбери папку. Программа и аудиоэффект Windows входят в установщик. Для обновления закрой SoundStream и нажми **Обновить**.
 2. Открой **Настройки** по шестерёнке. Выбери **RU** для русского или **EU** для английского. Значок **?** в этом же окне открывает справку.
 3. В блоке **Голос** оставь **Авто**, чтобы использовать микрофон Windows по умолчанию, или выбери конкретный вход.
 4. Заверши важные записи и голосовые сеансы. Нажми **Подключить эффект** и подтверди запрос администратора. Звук во всех приложениях прервётся на несколько секунд. Если эффект уже подключён, пропусти этот шаг.

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong>Windows 11 x64</strong> &nbsp;·&nbsp; <strong>Windows 10 x64 (экспериментально / experimental)</strong> &nbsp;·&nbsp; <strong>v1.5.0</strong> &nbsp;·&nbsp; <a href="LICENSE">SoundStream License 1.0</a>
+  <strong>Windows 10 x64</strong> &nbsp;·&nbsp; <strong>Windows 11 x64</strong> &nbsp;·&nbsp; <strong>v1.5.0</strong> &nbsp;·&nbsp; <a href="LICENSE">SoundStream License 1.0</a>
 </p>
 
 <p align="center">
@@ -41,7 +41,9 @@ Select a browser, media player, game or another app in SoundStream. Everything t
 
 ### Windows 10 and 11
 
-**Windows 10 x64 support is experimental.** For a Windows 10 test, use 22H2 (build 19045). SoundStream checks app capture on version 2004 (build 19041) and later, including Windows 11. The check opens an audio stream for SoundStream itself, then immediately closes it without reading samples, opening your microphone or streaming. The check verifies that Windows accepts the capture request. A particular browser, game or microphone driver can still block audio.
+**SoundStream 1.5.0 officially supports Windows 10 x64 and Windows 11 x64.** Users confirmed that it works on three PCs running Windows 10.
+
+On Windows 10, capturing a single app requires version 2004 (build 19041) or later. At startup, SoundStream briefly opens a capture stream for its own process. It closes the stream without reading samples, opening the microphone or transmitting audio. A successful check means Windows accepted the request. Individual apps or drivers may still block capture.
 
 - Open **Settings** to see your Windows build and the test result. Use **Refresh** in the main window to test again.
 - When app capture is unavailable, select **Soundboard only** for local clips or choose **All audio** yourself. SoundStream never switches to all desktop audio automatically. On Windows N, audio files may require the Media Feature Pack.
@@ -87,7 +89,7 @@ Open **Settings** to assign shortcuts for 13 actions, change the volume step or 
 - In Discord, try **Voice & Video → Input Profile → Custom**. Turn **Bypass System Audio Input Processing** off and set noise suppression to **None**. With headphones, try disabling echo cancellation and automatic gain control. More background noise may come through. Rejoin the voice channel after changing settings.
 - Check microphone permissions and audio enhancements in Windows. Close apps that hold exclusive access. If the effect assignment was reset, use **Repair**. If the driver has no compatible free effect slot, try another input.
 - Apps that request raw audio can bypass the effect. The effect responded on a BlackShark V3 X in Default, Communications and GameChat modes. Speech and RAW did not respond in that test. A level meter alone cannot confirm end-to-end delivery.
-- To remove the effect, stop streaming and use **Disconnect effect**. To uninstall, close the app and open Windows **Installed apps**. Your sound files and profile in `%LOCALAPPDATA%\SoundStream` are preserved.
+- To remove the effect, stop streaming and use **Disconnect effect**. To uninstall SoundStream, close it and open **Apps & features** on Windows 10 or **Installed apps** on Windows 11. Your sound files and profile in `%LOCALAPPDATA%\SoundStream` are preserved.
 
 </details>
 
@@ -152,7 +154,9 @@ Earlier grants remain valid. SoundStream 1.4.0 was released under [GPL-3.0-only]
 
 ### Windows 10 и 11
 
-**Поддержка Windows 10 x64 экспериментальная.** Для проверки на десятке рекомендуем 22H2 (сборка 19045). Начиная с Windows 10 версии 2004 (сборка 19041), в том числе на Windows 11, SoundStream при запуске проверяет захват отдельного приложения. Программа открывает поток для собственного процесса и сразу закрывает его, не читая звук, не включая микрофон и не начиная передачу. Успешная проверка означает, что Windows разрешила открыть поток. Конкретный браузер, игра или драйвер микрофона всё ещё могут помешать передаче.
+**SoundStream 1.5.0 официально поддерживает Windows 10 x64 и Windows 11 x64.** Пользователи подтвердили работу программы на трёх компьютерах с Windows 10.
+
+В Windows 10 захват звука отдельного приложения доступен начиная с версии 2004 (сборка 19041). При запуске SoundStream открывает поток захвата для собственного процесса и сразу закрывает его. Во время проверки программа не читает аудиоданные, не включает микрофон и ничего не передаёт. Успешная проверка означает, что Windows разрешила открыть поток. Отдельные приложения и драйверы могут ограничивать захват.
 
 - В **Настройках** видны сборка Windows и результат. Чтобы повторить проверку, нажми **Обновить** в главном окне.
 - Если захват приложения недоступен, выбери **Только саундпад** для звуковых файлов или вручную включи **Весь звук**. Автоматически на весь звук программа не переключается. В Windows N для воспроизведения файлов может понадобиться Media Feature Pack.
@@ -198,7 +202,7 @@ Earlier grants remain valid. SoundStream 1.4.0 was released under [GPL-3.0-only]
 - В Discord открой **Голос и видео → Профиль ввода → Пользовательский**. Выключи переключатель **Отключить системную обработку входящего звука**. Для шумоподавления выбери **Нет**. В наушниках попробуй отключить эхоподавление и автоматическое усиление. Фоновый шум может стать заметнее. Переподключись к каналу.
 - Проверь доступ к микрофону и улучшения звука в Windows. Закрой программы с монопольным доступом к входу. Если привязка эффекта сбросилась, нажми **Восстановить**. Если драйверу не хватает свободного места для эффекта, попробуй другой вход.
 - Программы, запрашивающие необработанный звук, могут обходить эффект. При проверке на BlackShark V3 X эффект ответил в режимах Default, Communications и GameChat. В режимах Speech и RAW отклика не было. Показания шкалы в SoundStream сами по себе не гарантируют передачу в конкретной программе.
-- Чтобы убрать эффект, останови передачу и нажми **Отключить эффект**. Для удаления программы закрой её и открой **Установленные приложения** в Windows. Звуки и профиль в `%LOCALAPPDATA%\SoundStream` сохранятся.
+- Чтобы убрать эффект, останови передачу и нажми **Отключить эффект**. Для удаления закрой SoundStream и открой **Приложения и возможности** в Windows 10 или **Установленные приложения** в Windows 11. Звуки и профиль в `%LOCALAPPDATA%\SoundStream` сохранятся.
 
 </details>
 

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong>Windows 11 x64</strong> &nbsp;·&nbsp; <strong>v1.4.0</strong> &nbsp;·&nbsp; Экспериментальная версия / Experimental
+  <strong>Windows 11 x64</strong> &nbsp;·&nbsp; <strong>v1.4.0</strong> &nbsp;·&nbsp; <a href="LICENSE">GPL-3.0-only</a> &nbsp;·&nbsp; Экспериментальная версия / Experimental
 </p>
 
 <p align="center">
@@ -108,6 +108,14 @@ The native Audio Processing Object (APO) mixes voice with 48 kHz mono audio from
 
 </details>
 
+### License
+
+Copyright © 2026 step1ight and SoundStream contributors.
+
+SoundStream, including release 1.4.0, is free software licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). You may use, modify and redistribute it, including commercially. If you distribute a modified version, keep it under GPLv3 and mark your changes. When sharing binaries, provide the corresponding source as required by the license. SoundStream comes without warranty to the extent permitted by law.
+
+[Source code for SoundStream 1.4.0 and its installer](https://github.com/step1ight/SoundStream/releases/download/v1.4.0/SoundStream-source.zip)
+
 </details>
 
 <details name="soundstream-language" open>
@@ -196,6 +204,14 @@ The native Audio Processing Object (APO) mixes voice with 48 kHz mono audio from
 Аудиоэффект Windows (APO) смешивает голос с моносигналом 48 кГц из кольцевого буфера `%ProgramFiles%\SoundStream Audio\Data-<id>\audio.bin`. В нём помещается около 0,34 секунды добавляемого звука. При штатной остановке буфер очищается. После сбоя в файле может остаться последний фрагмент. Если обновлений нет более 250 мс, эффект пропускает голос без изменений.
 
 </details>
+
+### Лицензия
+
+© 2026 step1ight и участники проекта SoundStream.
+
+SoundStream, включая версию 1.4.0, распространяется по [GNU General Public License версии 3](LICENSE) (`GPL-3.0-only`). Программу можно использовать, изменять и распространять, в том числе за деньги. Если распространяешь изменённую версию, сохрани GPLv3 и укажи, что изменилось. При распространении готовых сборок предоставь соответствующий исходный код на условиях лицензии. Программа поставляется без гарантий в пределах, разрешённых законом.
+
+[Исходный код установщика и программы версии 1.4.0](https://github.com/step1ight/SoundStream/releases/download/v1.4.0/SoundStream-source.zip)
 
 </details>
 

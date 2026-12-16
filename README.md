@@ -41,7 +41,7 @@ Select a browser, media player, game or another app in SoundStream. Everything t
 
 ### Windows 10 and 11
 
-**SoundStream 1.5.0 officially supports Windows 10 x64 and Windows 11 x64.** Users confirmed that it works on three PCs running Windows 10.
+**SoundStream 1.5.0 supports Windows 10 x64 and Windows 11 x64.**
 
 On Windows 10, capturing a single app requires version 2004 (build 19041) or later. At startup, SoundStream briefly opens a capture stream for its own process. It closes the stream without reading samples, opening the microphone or transmitting audio. A successful check means Windows accepted the request. Individual apps or drivers may still block capture.
 
@@ -154,7 +154,7 @@ Earlier grants remain valid. SoundStream 1.4.0 was released under [GPL-3.0-only]
 
 ### Windows 10 и 11
 
-**SoundStream 1.5.0 официально поддерживает Windows 10 x64 и Windows 11 x64.** Пользователи подтвердили работу программы на трёх компьютерах с Windows 10.
+**SoundStream 1.5.0 поддерживает Windows 10 x64 и Windows 11 x64.**
 
 В Windows 10 захват звука отдельного приложения доступен начиная с версии 2004 (сборка 19041). При запуске SoundStream открывает поток захвата для собственного процесса и сразу закрывает его. Во время проверки программа не читает аудиоданные, не включает микрофон и ничего не передаёт. Успешная проверка означает, что Windows разрешила открыть поток. Отдельные приложения и драйверы могут ограничивать захват.
 

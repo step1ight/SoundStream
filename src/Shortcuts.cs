@@ -176,6 +176,7 @@ namespace SoundStream
 
         bool InterceptLibrary(int mods,int key)
         {
+            if(committingUpdate || updateWindow!=null) return true;
             if(settings==null) return false;
             if(settings.IsActive && capture!=null) capture((mods<<8)|key);
             return true;
@@ -211,14 +212,14 @@ namespace SoundStream
         }
         async Task Execute(Command action)
         {
-            if(installing || disposed || closeRequested || library.IsBinding) return;
+            if(committingUpdate || installing || disposed || closeRequested || library.IsBinding) return;
             if(action==Command.Stop || (engine!=null && (live ? action==Command.Stream : action==Command.Check))) {
                 await StopMix();
                 return;
             }
             if(action==Command.StopClip) { await StopClip(); return; }
             if(busy || openingPad) return;
-            bool modal=!w.IsEnabled || settings!=null || setupShown;
+            bool modal=!w.IsEnabled || settings!=null || setupShown || updateWindow!=null;
             if(modal) return;
             switch(action) {
                 case Command.Stream:

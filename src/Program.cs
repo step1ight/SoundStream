@@ -12,7 +12,7 @@ using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("SoundStream")]
 [assembly: AssemblyProduct("SoundStream")]
 [assembly: AssemblyDescription("Music, soundboard and voice for your microphone")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 [assembly: AssemblyCopyright("Copyright © 2026 step1ight")]
 
 namespace SoundStream

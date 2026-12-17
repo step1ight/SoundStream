@@ -58,6 +58,9 @@ namespace SoundStream
             var win = (Window)XamlReader.Load(new MemoryStream(Program.Resource("Window.xaml")));
             var screen = new Screen(win);
             Package.Run();
+            UpdatePackageTests.Run();
+            UpdateFeedTests.Run();
+            if(args.Contains("live-update")) UpdateFeedTests.Live();
             string actions="";
             AudioRefresh.Apply(()=>actions+="bind ",()=>actions+="cycle ",()=>{actions+="check "; return true;},()=>actions+="undo ");
             Assert(actions=="bind cycle check ","Check refreshed graph before completing setup");
@@ -216,6 +219,7 @@ namespace SoundStream
             Must(probing!=firstProbe && support.State!=CaptureState.Checking,"Refresh runs a new capability check");
             VerifyLiveTheme();
             await TestSettings();
+            await TestUpdates();
             foreach(string page in new[]{"setup","help","listening","discord"}) {
                 if (page=="setup" && setup==null) continue;
                 var closeDialog = w.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>{
@@ -247,6 +251,7 @@ namespace SoundStream
             Console.WriteLine("OK  Stop during preview startup silences and releases the mixer");
             await StartMix(false);
             if(engine==null || live || openedMic || bus!=null)throw new Exception("Invalid preview state");
+            Must(RestartBlock(false)!="","Hold updates while monitoring audio");
             var same=engine;
             var sameInput=mics.SelectedItem;
             ChangeLanguage(true);

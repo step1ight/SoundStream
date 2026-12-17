@@ -116,6 +116,8 @@ namespace SoundStream
                 "Add MP3, WAV or M4A files to the library and assign hotkeys. The first four files appear on the main panel. Click the headphones icon to choose an output. To stream files without a browser, select Soundboard only."),false);
             Line(content,Ui.T("Чтобы изменить клавиши команд, нажми шестерёнку вверху окна. В настройках переключатель RU/EU меняет язык, а значок «?» открывает эту справку.",
                 "Click the gear icon to change command shortcuts. In Settings, use RU/EU to change the language or click the question mark for help."),false);
+            Line(content,Ui.T("В разделе «Настройки → Обновления» можно проверить GitHub вручную, отключить автопроверку или установить новую версию. Перед перезапуском останови передачу и воспроизведение файлов.",
+                "Use Settings → Updates to check GitHub manually, turn off automatic checks or install a new version. Stop streaming and playing clips before restarting."),false);
             var bindings = Commands.Where(c => !String.IsNullOrEmpty(ShortcutText(c)))
                 .Select(c => ShortcutText(c) + "    " + TitleOf(c)).ToArray();
             if (bindings.Length > 0) Line(content,String.Join("\n",bindings),false);

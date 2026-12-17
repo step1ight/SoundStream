@@ -5,11 +5,11 @@ $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $wpf = Join-Path $framework 'WPF'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $compiler = @('/nologo','/langversion:5','/optimize+','/platform:x64','/codepage:65001','/win32icon:src\app.ico','/win32manifest:src\app.manifest',
-"/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\PresentationCore.dll",'/r:System.Xaml.dll','/r:System.ServiceProcess.dll',
+"/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\PresentationCore.dll",'/r:System.Xaml.dll','/r:System.Net.Http.dll','/r:System.Runtime.Serialization.dll','/r:System.ServiceProcess.dll',
 '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:Microsoft.CSharp.dll','/res:native\SoundStream.dll,SoundStream.dll',
 '/res:src\Theme.xaml,Theme.xaml','/res:LICENSE,LICENSE')
 $sourceFiles = @('Apps','AudioRefresh','Compatibility','Devices','DeviceWatcher','DirectBus','DirectSetup','InputProbe','Engine','Guide','Library','MediaReader','MusicLevel','ChatAudio',
-                 'PadPlayer','ProcessLoopback','Program','Screen','Language','Ui','Theme','ThemeDialog','LicenseView','Shortcuts','Settings','WindowsAudio') | ForEach-Object { "src\$_.cs" }
+                 'PadPlayer','ProcessLoopback','Program','Screen','Language','Ui','Theme','ThemeDialog','LicenseView','Shortcuts','Settings','UpdateFeed','UpdatePackage','Updates','WindowsAudio') | ForEach-Object { "src\$_.cs" }
 $ui = '/res:src\Window.xaml,Window.xaml'
 & "$framework\csc.exe" @compiler $ui /target:winexe "/out:$OutDir\SoundStream.exe" @sourceFiles
 if ($LASTEXITCODE) {throw 'Application build failed'}

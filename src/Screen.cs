@@ -137,6 +137,7 @@ namespace SoundStream
             mics.DropDownClosed += (s,e)=>{ if(pendingDevices) DevicesChanged(); };
             speakers.DropDownClosed += (s,e)=>{ if(pendingDevices) DevicesChanged(); };
             InitCompatibility();
+            InitUpdates();
             Btn("Reload").Click += async (s,e) => await RefreshSources();
             Btn("SetupDirect").Click += (s,e) => SetupDialog(true);
             Btn("Discord").Click += (s,e) => DiscordInfo();
@@ -475,6 +476,7 @@ namespace SoundStream
             if (openingPad && !active) check.IsEnabled = go.IsEnabled = false;
             Btn("Settings").IsEnabled=!busy && !installing && !openingPad;
             ShowCompatibility();
+            UpdateStatus();
             if (engine != null || player.Playing) timer.Start();
             else timer.Stop();
         }
@@ -522,7 +524,7 @@ namespace SoundStream
 
         async Task StartMix(bool transmit)
         {
-            if (busy || engine != null || disposed || installing || openingPad) return;
+            if (busy || engine != null || disposed || installing || openingPad || committingUpdate || updateWindow!=null) return;
             if (BlockedSource) {
                 Message(support.Status+(support.State==CaptureState.Checking ? "" : "\n\n"+support.Advice));
                 return;
@@ -704,7 +706,7 @@ namespace SoundStream
 
         async Task Play(int index)
         {
-            if (openingPad || busy || installing || disposed || String.IsNullOrEmpty(library.PathAt(index))) return;
+            if (openingPad || busy || installing || disposed || committingUpdate || updateWindow!=null || String.IsNullOrEmpty(library.PathAt(index))) return;
             if (String.Equals(playingFile, library.PathAt(index), StringComparison.OrdinalIgnoreCase) && player.Playing) { await StopClip(); return; }
             var listener = Listener();
             if (listener == null)

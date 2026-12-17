@@ -13,12 +13,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using Microsoft.Win32;
+using Microsoft.Win32.SafeHandles;
 
 [assembly: AssemblyTitle("SoundStream Setup")]
 [assembly: AssemblyProduct("SoundStream")]
 [assembly: AssemblyCopyright("Copyright © 2026 step1ight")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
 
 namespace SoundStream
 {
@@ -35,7 +36,7 @@ namespace SoundStream
             "SoundStream открыт. Закрой его, в том числе в области уведомлений, и нажми «Обновить».",
             "SoundStream is running. Quit it from the system tray, then click Update.",4); } }
         internal static string CloseForUpdate { get { return RunningError.Message; } }
-        const string Release = "1.5.0.0";
+        const string Release = "1.6.0.0";
 
         // Keep both messages so a failed step can be translated on the spot.
         sealed class SetupError : IOException
@@ -93,7 +94,10 @@ namespace SoundStream
                 "2CE3B8125B9F4A1FFF6CA0D4529EA10FF624618D433E7B6526D38D0D0F090D86"),
             new Package("1.4.2",
                 "93C19A0E628B18E5DAA55CF20575E5DCDDBC8ADF8839BF9635B237BD34902E48",
-                "E11524BC0F80823899466151203D483A0842FDCBCEA3C71DA98673E608239A98")
+                "E11524BC0F80823899466151203D483A0842FDCBCEA3C71DA98673E608239A98"),
+            new Package("1.5.0",
+                "1B903F62A20A6BC7BD8171BFA5BBA31812668EDFD6841EC8CCB01396974A1E64",
+                "0F85FDEE4D3E21C54EF963AEF097EEFF4CEB626053989AACB347DD06B927F8E4")
         };
         static Package PreviousPackage(string version)
         {
@@ -129,6 +133,13 @@ namespace SoundStream
         {
             Ui.Load();
             if (args.Length == 1 && args[0] == "--update-installed") return UpdateInstalled();
+            if (args.Length == 2 && args[0] == "--update-from-app")
+            {
+                int pid;
+                if (!Int32.TryParse(args[1],System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture,out pid) || pid <= 0) return 2;
+                return UpdateFromApp(pid);
+            }
             try
             {
                 // An elevation prompt can use another administrator's account.
@@ -306,7 +317,9 @@ namespace SoundStream
                 if (Hash(sha.ComputeHash(stream)) != Hash(sha.ComputeHash(Resource(Filename))))
                     throw new SetupError("Файл приложения изменился после установки. Запуск отменён.",
                         "The application file has changed since installation. Launch canceled.");
-                using (Process.Start(new ProcessStartInfo(app) { WorkingDirectory=path,UseShellExecute=false })) { }
+                using (var child = Process.Start(new ProcessStartInfo(app) { WorkingDirectory=path,UseShellExecute=false }))
+                    if (child == null) throw new SetupError("Не удалось запустить SoundStream.",
+                        "Could not start SoundStream.");
             }
         }
 
@@ -452,7 +465,86 @@ namespace SoundStream
             catch (Exception) { return 1; }
         }
 
-        static async Task<string> Upgrade(Guid token,string directory,bool interactive = true)
+        [DllImport("kernel32.dll",SetLastError=true)]
+        static extern SafeProcessHandle OpenProcess(uint access,bool inherit,int pid);
+
+        [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+        static extern bool QueryFullProcessImageName(SafeProcessHandle process,uint flags,StringBuilder path,ref int size);
+
+        [DllImport("kernel32.dll",SetLastError=true)]
+        static extern uint WaitForSingleObject(SafeProcessHandle process,uint milliseconds);
+
+        // Hold one read-only process handle for both the path check and the wait.
+        // If the caller exited first, Upgrade still checks the desktop mutex.
+        static void WaitForApp(int pid,string expected)
+        {
+            const uint Synchronize = 0x100000, QueryLimitedInformation = 0x1000;
+            using (var process = OpenProcess(Synchronize | QueryLimitedInformation,false,pid))
+            {
+                if (process.IsInvalid)
+                {
+                    int error = Marshal.GetLastWin32Error();
+                    if (error == 87) return; // No such PID.
+                    throw new Win32Exception(error);
+                }
+                var path = new StringBuilder(1024);
+                int size = path.Capacity;
+                if (!QueryFullProcessImageName(process,0,path,ref size))
+                {
+                    int error = Marshal.GetLastWin32Error();
+                    if (WaitForSingleObject(process,0) == 0) return;
+                    throw new Win32Exception(error);
+                }
+                if (!Same(path.ToString(),expected))
+                    throw new SetupError("Этот процесс не соответствует установленной копии SoundStream. Запусти обновление из неё.",
+                        "This process does not match the installed copy of SoundStream. Start the update from that copy.",4);
+                uint result = WaitForSingleObject(process,45000);
+                if (result == 258)
+                    throw new SetupError("SoundStream не закрылся за 45 секунд. Закрой программу и повтори обновление.",
+                        "SoundStream did not close within 45 seconds. Quit the app and try updating again.",4);
+                if (result != 0) throw new Win32Exception(Marshal.GetLastWin32Error());
+            }
+        }
+
+        // An explicit in-app update can elevate only the existing Program Files
+        // helper. The parent owns HKCU and starts the verified app after commit.
+        static int UpdateFromApp(int pid)
+        {
+            bool updated = false;
+            try
+            {
+                if (Admin()) throw new SetupError("Открой SoundStream без прав администратора и повтори обновление.",
+                    "Open SoundStream without administrator privileges and try updating again.",7);
+                var installed = LoadRecord(true);
+                var previous = installed == null ? null : PreviousPackage(installed.Version);
+                if (previous == null)
+                    throw new SetupError("Подходящая для обновления версия SoundStream не найдена. Проверь установленную версию.",
+                        "No eligible installation of SoundStream was found. Check the installed version.",3);
+                WaitForApp(pid,installed.App);
+                Upgrade(installed.Token,installed.Folder,true,previous).GetAwaiter().GetResult();
+                updated = true;
+                Launch(installed.Folder);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                var native = ex as Win32Exception;
+                var error = ex as SetupError;
+                bool canceled = !updated && (ex is OperationCanceledException ||
+                    (native != null && native.NativeErrorCode == 1223));
+                string message = canceled
+                    ? Ui.T("Обновление отменено. Версия SoundStream не изменилась.",
+                           "Update canceled. Your installed version of SoundStream is unchanged.")
+                    : ErrorText(ex);
+                if (updated) message = Ui.T("SoundStream обновлён, но автоматический запуск не удался.",
+                    "SoundStream was updated but could not start automatically.") + "\n\n" + message;
+                ThemeDialog.Show(message,Ui.T("Обновление SoundStream","SoundStream update"),
+                    MessageBoxButton.OK,canceled ? MessageBoxImage.Information : MessageBoxImage.Error);
+                return canceled ? 1223 : error != null ? error.ExitCode : 1;
+            }
+        }
+
+        static async Task<string> Upgrade(Guid token,string directory,bool interactive = true,Package expected = null)
         {
             bool first;
             using (var guard = new Mutex(false,@"Local\SoundStream.Setup." + Marker,out first))
@@ -469,12 +561,17 @@ namespace SoundStream
                     if (state.Token != token || !Same(state.Folder,folder))
                         throw new SetupError("Папка SoundStream изменилась. Открой мастер заново.",
                             "The SoundStream folder has changed. Reopen setup.");
+                    if (expected != null && (PreviousPackage(state.Version) != expected ||
+                        !Same(state.InstallerHash,expected.Setup) || !OwnedFile(state.App,expected.App) ||
+                        !OwnedFile(state.Image,expected.Setup)))
+                        throw new SetupError("Не удалось подтвердить версию SoundStream. Файлы не изменены.",
+                            "Could not verify the installed version of SoundStream. Your files are unchanged.",5);
                     string setupHash = Fingerprint(Self);
                     if ((!Array.Exists(Previous,p => Same(state.InstallerHash,p.Setup)) && !Same(state.InstallerHash,setupHash)) ||
                         (PreviousPackage(state.Version) == null && state.Version != Release))
-                        throw new SetupError("Эта версия SoundStream не подходит для обновления до 1.5.0. Файлы не изменены.",
-                            "This version of SoundStream cannot be updated to 1.5.0. Your files are unchanged.");
-                    ValidateImages(state.App,state.Image);
+                        throw new SetupError("Эта версия SoundStream не подходит для обновления до 1.6.0. Файлы не изменены.",
+                            "This version of SoundStream cannot be updated to 1.6.0. Your files are unchanged.");
+                    if (expected == null) ValidateImages(state.App,state.Image);
                     using (var key = Registry.CurrentUser.OpenSubKey(Entry,true))
                     {
                         if (key == null || !Same(key.GetValue("SoundStreamOwner") as string,Marker) ||

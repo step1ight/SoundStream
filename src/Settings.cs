@@ -68,6 +68,10 @@ namespace SoundStream
                 locales.Children.Add(ru);
                 locales.Children.Add(en);
                 (Ui.English?en:ru).IsChecked=true;
+                settingsUpdates=new Button { Name="Updates", Padding=new Thickness(12,6,12,6), FontSize=13,
+                    Margin=new Thickness(0,0,12,0), VerticalAlignment=VerticalAlignment.Center };
+                DockPanel.SetDock(settingsUpdates,Dock.Right);
+                heading.Children.Add(settingsUpdates);
                 caption.VerticalAlignment=VerticalAlignment.Center;
                 heading.Children.Add(caption);
                 compatibilityLine=Line(header,"",false);
@@ -196,8 +200,15 @@ namespace SoundStream
                     if(error=="") dlg.Close();
                     else refresh(error);
                 };
+                settingsUpdates.Click+=(s,e)=>{
+                    finish();
+                    bool changed=commandsEnabled!=(enabled.IsChecked==true) || w.Topmost!=(pin.IsChecked==true) ||
+                        increment!=step || Commands.Any(c=>draft[c]!=shortcuts[c]);
+                    ShowUpdates(changed);
+                };
                 Action translate=()=>{
                     ShowCompatibility();
+                    UpdateStatus();
                     caption.Text=Ui.T("Настройки","Settings");
                     dlg.Title="SoundStream  ·  "+caption.Text;
                     help.ToolTip=Ui.T("Справка по SoundStream","SoundStream help");
@@ -219,7 +230,7 @@ namespace SoundStream
                 help.Click+=(s,e)=>{finish();Help();};
                 dlg.ShowDialog();
             }
-            finally { compatibilityLine=null; capture=null; settings=null; }
+            finally { settingsUpdates=null; compatibilityLine=null; capture=null; settings=null; }
         }
     }
 }
